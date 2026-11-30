@@ -1,0 +1,329 @@
+import 'dart:math' as math;
+
+import '../../art/island_art.dart';
+import '../../models/faction.dart';
+import '../../models/region_definition.dart';
+import '../ships/ship_controller.dart';
+
+class Obstacle {
+  const Obstacle(
+    this.x,
+    this.y,
+    this.radius,
+    this.artRadius,
+    this.kind,
+    this.seed,
+  );
+
+  final double x;
+  final double y;
+
+  /// Solid collision radius.
+  final double radius;
+
+  /// Radius used to draw the island (sand edge).
+  final double artRadius;
+  final IslandKind kind;
+  final int seed;
+}
+
+/// A stretch of sea a faction claims. Its ships patrol it and attack
+/// intruders.
+class Territory {
+  const Territory(this.faction, this.x, this.y, this.radius);
+
+  final Faction faction;
+  final double x;
+  final double y;
+  final double radius;
+
+  bool contains(double px, double py, [double scale = 1]) {
+    final dx = px - x, dy = py - y, r = radius * scale;
+    return dx * dx + dy * dy <= r * r;
+  }
+}
+
+/// A place to dock: the home port or one of the outposts further out.
+class Harbor {
+  const Harbor(this.x, this.y, {this.home = false});
+
+  final double x;
+  final double y;
+
+  /// The captain's own port, where the voyage starts.
+  final bool home;
+}
+
+/// Static layout of a region: islands, harbour and bounds. Pure Dart so the
+/// AI and collision rules can be unit tested.
+class WorldMap {
+  WorldMap({
+    required this.size,
+    required this.obstacles,
+    required this.portX,
+    required this.portY,
+    this.portRadius = 95,
+    this.territories = const [],
+    this.outposts = const [],
+    this.volcano,
+  });
+
+  final double size;
+  final List<Obstacle> obstacles;
+  final double portX;
+  final double portY;
+  final double portRadius;
+
+  /// Extra harbours with a dockyard, spread out over the sea.
+  final List<Harbor> outposts;
+
+  /// The smoking volcano of the Volcano Isles, if this sea has one.
+  final Obstacle? volcano;
+
+  /// Every harbour, the home port first.
+  List<Harbor> get harbors => [Harbor(portX, portY, home: true), ...outposts];
+
+  /// Marks an island drawn as a harbour (fort, dock and flag).
+  static const int harborSeed = 999;
+
+  /// Marks the volcano island.
+  static const int volcanoSeed = 777;
+
+  /// The harbour closest to (x, y).
+  Harbor nearestHarbor(double x, double y) {
+    var best = harbors.first;
+    var bestD = double.infinity;
+    for (final h in harbors) {
+      final d = (h.x - x) * (h.x - x) + (h.y - y) * (h.y - y);
+      if (d < bestD) {
+        bestD = d;
+        best = h;
+      }
+    }
+    return best;
+  }
+
+  double distanceToNearestHarbor(double x, double y) {
+    final h = nearestHarbor(x, y);
+    return math.sqrt((h.x - x) * (h.x - x) + (h.y - y) * (h.y - y));
+  }
+
+  /// Faction home waters: the Harbour Guard around the port, two pirate
+  /// gangs and a dreadnought lair further out.
+  final List<Territory> territories;
+
+  /// Distance from the harbour centre within which the player may dock.
+  static const double dockRange = 330;
+
+  /// Kills within this distance of the harbour count as defending it.
+  static const double harborDefenseRange = 1100;
+
+  double get spawnX => portX + 330;
+  double get spawnY => portY + 370;
+
+  static WorldMap generate(RegionDefinition region) {
+    final size = region.worldSize;
+    final rnd = math.Random(region.seed);
+    final px = size / 2, py = size / 2;
+    // The compass is fixed first: gang waters, outposts and the volcano are
+    // all laid out around it.
+    final a0 = rnd.nextDouble() * math.pi * 2;
+    final obstacles = <Obstacle>[
+      Obstacle(px, py, 95, 95, IslandKind.palm, harborSeed),
+    ];
+    // Three more harbours in the gaps between the gangs' waters, so a
+    // captain far from home still has a dockyard to run to.
+    final outposts = [
+      for (final turn in const [0.75, 1.25, 1.75])
+        Harbor(
+          px + math.cos(a0 + math.pi * turn) * size * 0.36,
+          py + math.sin(a0 + math.pi * turn) * size * 0.36,
+        ),
+    ];
+    for (final h in outposts) {
+      obstacles.add(Obstacle(h.x, h.y, 95, 95, IslandKind.palm, harborSeed));
+    }
+    Obstacle? volcano;
+    if (region.id == 'volcano_isles') {
+      volcano = Obstacle(
+        px + math.cos(a0 + 1.18) * size * 0.27,
+        py + math.sin(a0 + 1.18) * size * 0.27,
+        150,
+        150,
+        IslandKind.rocky,
+        volcanoSeed,
+      );
+      obstacles.add(volcano);
+    }
+    final reserved = obstacles.length;
+    var attempts = 0;
+    while (obstacles.length < region.islandCount + reserved &&
+        attempts < 30000) {
+      attempts++;
+      final roll = rnd.nextDouble();
+      // Share of palm and rocky islands; the rest are reefs.
+      final (palm, rocky) = switch (region.id) {
+        'coral_reefs' => (0.45, 0.6),
+        'volcano_isles' => (0.25, 0.85),
+        _ => (0.6, 0.85),
+      };
+      final kind = roll < palm
+          ? IslandKind.palm
+          : roll < rocky
+          ? IslandKind.rocky
+          : IslandKind.reef;
+      final art = kind == IslandKind.reef
+          ? 35 + rnd.nextDouble() * 35
+          : 50 + rnd.nextDouble() * 85;
+      final x = 220 + rnd.nextDouble() * (size - 440);
+      final y = 220 + rnd.nextDouble() * (size - 440);
+      if (math.sqrt((x - px) * (x - px) + (y - py) * (y - py)) < 700) continue;
+      var ok = true;
+      for (final h in outposts) {
+        if (math.sqrt((x - h.x) * (x - h.x) + (y - h.y) * (y - h.y)) < 700) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      for (final o in obstacles) {
+        final d = math.sqrt((x - o.x) * (x - o.x) + (y - o.y) * (y - o.y));
+        if (d < art + o.artRadius + 230) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      final solid = kind == IslandKind.reef ? art * 0.85 : art * 1.02;
+      obstacles.add(Obstacle(x, y, solid, art, kind, rnd.nextInt(1 << 20)));
+    }
+    // Gang waters on opposite sides of the port, well out from home, and
+    // the dreadnought's lair out near the edge: the further a captain sails
+    // from the harbour, the bigger the ships. Big seas get an outpost of
+    // each gang further out still.
+    final zone = math.min(size * 0.1, 1000.0);
+    Territory at(Faction f, double a, [double far = 0.33]) => Territory(
+      f,
+      px + math.cos(a) * size * far,
+      py + math.sin(a) * size * far,
+      zone,
+    );
+    final territories = [
+      Territory(Faction.guard, px, py, 650),
+      // Each outpost keeps a small guard of its own.
+      for (final h in outposts) Territory(Faction.guard, h.x, h.y, 520),
+      at(Faction.crimson, a0, 0.3),
+      at(Faction.blackTide, a0 + math.pi, 0.3),
+      at(Faction.titan, a0 + math.pi / 2, 0.42),
+      if (size >= 6000) ...[
+        at(Faction.crimson, a0 + math.pi * 1.5, 0.38),
+        at(Faction.blackTide, a0 + math.pi * 0.25, 0.4),
+      ],
+    ];
+    return WorldMap(
+      size: size,
+      obstacles: obstacles,
+      portX: px,
+      portY: py,
+      territories: territories,
+      outposts: outposts,
+      volcano: volcano,
+    );
+  }
+
+  Territory? territoryOf(Faction f) {
+    for (final t in territories) {
+      if (t.faction == f) return t;
+    }
+    return null;
+  }
+
+  /// The territory containing (x, y), the port's first.
+  Territory? territoryAt(double x, double y) {
+    for (final t in territories) {
+      if (t.contains(x, y)) return t;
+    }
+    return null;
+  }
+
+  bool inBounds(double x, double y, [double margin = 0]) =>
+      x >= margin && y >= margin && x <= size - margin && y <= size - margin;
+
+  /// The obstacle overlapping a circle at (x, y) of radius [pad], if any.
+  Obstacle? obstacleAt(double x, double y, double pad) {
+    for (final o in obstacles) {
+      final dx = x - o.x, dy = y - o.y;
+      final r = o.radius + pad;
+      if (dx * dx + dy * dy < r * r) return o;
+    }
+    return null;
+  }
+
+  bool isBlocked(double x, double y, double pad) =>
+      obstacleAt(x, y, pad) != null || !inBounds(x, y, pad);
+
+  /// True when the straight segment does not cross any island.
+  bool lineOfSight(double x1, double y1, double x2, double y2) {
+    final dx = x2 - x1, dy = y2 - y1;
+    final len2 = dx * dx + dy * dy;
+    for (final o in obstacles) {
+      var t = len2 == 0 ? 0.0 : ((o.x - x1) * dx + (o.y - y1) * dy) / len2;
+      t = t.clamp(0.0, 1.0);
+      final cx = x1 + dx * t - o.x, cy = y1 + dy * t - o.y;
+      final r = o.radius * 0.9;
+      if (cx * cx + cy * cy < r * r) return false;
+    }
+    return true;
+  }
+
+  /// Pushes a ship of [radius] out of islands and back inside the map.
+  /// Returns true if a collision happened.
+  bool resolve(ShipMotion m, double radius) {
+    var hit = false;
+    for (final o in obstacles) {
+      final dx = m.x - o.x, dy = m.y - o.y;
+      final r = o.radius + radius;
+      final d2 = dx * dx + dy * dy;
+      if (d2 >= r * r) continue;
+      final d = math.sqrt(d2);
+      final nx = d < 1e-6 ? 1.0 : dx / d, ny = d < 1e-6 ? 0.0 : dy / d;
+      m.x = o.x + nx * r;
+      m.y = o.y + ny * r;
+      // Bounce off a little and lose speed.
+      m.pushX += nx * 40;
+      m.pushY += ny * 40;
+      m.speed *= 0.55;
+      hit = true;
+    }
+    final min = radius, max = size - radius;
+    if (m.x < min || m.x > max || m.y < min || m.y > max) {
+      m.x = m.x.clamp(min, max);
+      m.y = m.y.clamp(min, max);
+      m.speed *= 0.7;
+      hit = true;
+    }
+    return hit;
+  }
+
+  /// A random open-water point between [minD] and [maxD] from (cx, cy).
+  (double, double)? randomOpenPoint(
+    math.Random rnd,
+    double cx,
+    double cy,
+    double minD,
+    double maxD, {
+    double pad = 70,
+    int tries = 30,
+  }) {
+    for (var i = 0; i < tries; i++) {
+      final a = rnd.nextDouble() * math.pi * 2;
+      final d = minD + rnd.nextDouble() * (maxD - minD);
+      final x = cx + math.cos(a) * d, y = cy + math.sin(a) * d;
+      if (!isBlocked(x, y, pad) && inBounds(x, y, 160)) return (x, y);
+    }
+    return null;
+  }
+
+  double distanceToPort(double x, double y) =>
+      math.sqrt((x - portX) * (x - portX) + (y - portY) * (y - portY));
+}

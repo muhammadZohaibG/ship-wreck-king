@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ocean Outlaws deep-sea brand colour (matches the logo's sea). -->
+    <color name="splash_background">#071827</color>
+    <color name="ic_launcher_background">#0A2A4A</color>
+</resources>
