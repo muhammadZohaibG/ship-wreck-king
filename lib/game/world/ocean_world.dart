@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../../art/ship_25d_painter.dart';
+import '../../data/ocean_graph.dart';
 import '../camera3d.dart';
 import '../components/sky_backdrop.dart';
 
@@ -65,24 +66,29 @@ class WaterComponent extends Component with HasGameReference<ShipWreckGame> {
     final colors = [clear, fog.withValues(alpha: 0.85), fog];
     const stops = [0.0, 0.62, 1.0];
     final v = view.inflate(200);
-    // One band per side, fading from the open sea out into the fog.
-    for (final (r, from, to) in [
+    // One band per side, fading from the open sea out into the fog. A side
+    // with a gate has a gap in its band.
+    for (final (side, r, from, to) in [
       (
+        Compass.west,
         Rect.fromLTRB(v.left, v.top, _fogIn, v.bottom),
         const Offset(_fogIn, 0),
         const Offset(-_fogOut, 0),
       ),
       (
+        Compass.east,
         Rect.fromLTRB(s - _fogIn, v.top, v.right, v.bottom),
         Offset(s - _fogIn, 0),
         Offset(s + _fogOut, 0),
       ),
       (
+        Compass.north,
         Rect.fromLTRB(v.left, v.top, v.right, _fogIn),
         const Offset(0, _fogIn),
         const Offset(0, -_fogOut),
       ),
       (
+        Compass.south,
         Rect.fromLTRB(v.left, s - _fogIn, v.right, v.bottom),
         Offset(0, s - _fogIn),
         Offset(0, s + _fogOut),
@@ -90,14 +96,30 @@ class WaterComponent extends Component with HasGameReference<ShipWreckGame> {
     ]) {
       if (r.width <= 0 || r.height <= 0) continue;
       _fog.shader = Gradient.linear(from, to, colors, stops, TileMode.clamp);
-      canvas.drawRect(r, _fog);
+      final gate = map.gateOn(side);
+      if (gate == null) {
+        canvas.drawRect(r, _fog);
+        continue;
+      }
+      // Leave the opening clear.
+      final vertical = side == Compass.west || side == Compass.east;
+      final c = vertical ? gate.y : gate.x;
+      final lo = c - SeaGate.halfWidth, hi = c + SeaGate.halfWidth;
+      if (vertical) {
+        canvas.drawRect(Rect.fromLTRB(r.left, r.top, r.right, lo), _fog);
+        canvas.drawRect(Rect.fromLTRB(r.left, hi, r.right, r.bottom), _fog);
+      } else {
+        canvas.drawRect(Rect.fromLTRB(r.left, r.top, lo, r.bottom), _fog);
+        canvas.drawRect(Rect.fromLTRB(hi, r.top, r.right, r.bottom), _fog);
+      }
     }
     _fog.shader = null;
 
     // Two staggered rows of cloud puffs just outside the boundary,
     // far ones first.
     final spots = <(double, double, int)>[];
-    void edge(bool vertical, double at, double out) {
+    void edge(bool vertical, double at, double out, Compass side) {
+      final gate = map.gateOn(side);
       final lo = vertical ? v.top : v.left, hi = vertical ? v.bottom : v.right;
       for (var row = 0; row < 2; row++) {
         final d = out * (70 + row * 170);
@@ -109,16 +131,20 @@ class WaterComponent extends Component with HasGameReference<ShipWreckGame> {
         ) {
           final h = (i * 92837111 ^ (at.toInt() + row) * 689287499) & 0xffff;
           final along = i * _puffGap + shift + (h % 60) - 30;
+          if (gate != null) {
+            final c = vertical ? gate.y : gate.x;
+            if ((along - c).abs() < SeaGate.halfWidth + 30) continue;
+          }
           final x = vertical ? at + d : along, y = vertical ? along : at + d;
           if (v.contains(Offset(x, y))) spots.add((x, y, h));
         }
       }
     }
 
-    if (v.left < 0) edge(true, 0, -1);
-    if (v.right > s) edge(true, s, 1);
-    if (v.top < 0) edge(false, 0, -1);
-    if (v.bottom > s) edge(false, s, 1);
+    if (v.left < 0) edge(true, 0, -1, Compass.west);
+    if (v.right > s) edge(true, s, 1, Compass.east);
+    if (v.top < 0) edge(false, 0, -1, Compass.north);
+    if (v.bottom > s) edge(false, s, 1, Compass.south);
     final f = game.focus;
     spots.sort(
       (a, b) => Camera3D.toView(

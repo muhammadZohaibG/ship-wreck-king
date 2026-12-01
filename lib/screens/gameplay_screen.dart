@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app/game_routes.dart';
 import '../art/palette.dart';
+import '../data/ocean_graph.dart';
 import '../data/regions_data.dart';
 import '../data/factions_data.dart';
 
@@ -32,9 +33,13 @@ import 'victory_screen.dart';
 
 /// Hosts one [ShipWreckGame] sortie plus its Flutter HUD and overlays.
 class GameplayScreen extends StatefulWidget {
-  const GameplayScreen({super.key, required this.regionId});
+  const GameplayScreen({super.key, required this.regionId, this.arrivedBy});
 
   final String regionId;
+
+  /// The edge of the sea the captain came in through, after sailing through
+  /// a cloud gate.
+  final Compass? arrivedBy;
 
   @override
   State<GameplayScreen> createState() => _GameplayScreenState();
@@ -50,10 +55,27 @@ class _GameplayScreenState extends State<GameplayScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _game = ShipWreckGame(services: _s, region: regionById(widget.regionId));
+    _game = ShipWreckGame(
+      services: _s,
+      region: regionById(widget.regionId),
+      arrivedBy: widget.arrivedBy,
+    );
+    _game.hud.gateTravel.addListener(_onGate);
     // Frosted panels cost a little each frame; skip them on low graphics.
     HudTheme.enableBlur = _s.profile.settings.graphicsQuality >= 1;
     _waitForBattle();
+  }
+
+  /// The ship sailed through a cloud gate: carry on in the next ocean.
+  void _onGate() {
+    final g = _game.hud.gateTravel.value;
+    if (g == null || !mounted) return;
+    _leave(() {
+      Services.instance.profile.transact((p) => p.selectRegion(g.toRegionId));
+      context.replaceGame(
+        GameplayScreen(regionId: g.toRegionId, arrivedBy: g.arrivalSide),
+      );
+    });
   }
 
   @override
@@ -64,6 +86,7 @@ class _GameplayScreenState extends State<GameplayScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _game.hud.gateTravel.removeListener(_onGate);
     _game.persist();
     _game.hud.dispose();
     super.dispose();

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/ocean_graph.dart';
 import '../models/region_definition.dart';
 import 'mission_guide.dart' show GuideToast;
 import 'missions/mission_manager.dart';
@@ -46,6 +47,15 @@ class TargetInfo {
 
 /// A short message across the top of the battle (entering faction waters,
 /// an ally turning hostile).
+/// A ship passing through a cloud gate into [toRegionId], arriving at its
+/// [arrivalSide] edge.
+class GateCrossing {
+  const GateCrossing(this.toRegionId, this.arrivalSide);
+
+  final String toRegionId;
+  final Compass arrivalSide;
+}
+
 class BannerInfo {
   BannerInfo(this.text, {this.danger = false});
 
@@ -115,6 +125,10 @@ class GameHudState {
 
   final ValueNotifier<BannerInfo?> banner = ValueNotifier(null);
 
+  /// Set when the ship sails through a cloud gate: the screen then moves on
+  /// to the next ocean.
+  final ValueNotifier<GateCrossing?> gateTravel = ValueNotifier(null);
+
   /// Day or night at sea (for the HUD's sun/moon badge).
   final ValueNotifier<bool> isNight = ValueNotifier(false);
 
@@ -137,6 +151,7 @@ class GameHudState {
       boss,
       phase,
       canDock,
+      gateTravel,
       reload,
       special,
       critical,

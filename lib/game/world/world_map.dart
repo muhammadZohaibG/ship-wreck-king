@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../art/island_art.dart';
+import '../../data/ocean_graph.dart';
 import '../../models/faction.dart';
 import '../../models/region_definition.dart';
 import '../ships/ship_controller.dart';
@@ -54,6 +55,53 @@ class Harbor {
   final bool home;
 }
 
+/// A gap in the cloud wall at the middle of one edge of the sea. Sailing
+/// through it leads to the neighbouring ocean.
+class SeaGate {
+  const SeaGate(this.side, this.toRegionId, this.x, this.y);
+
+  final Compass side;
+  final String toRegionId;
+
+  /// Centre of the opening, on the map edge.
+  final double x;
+  final double y;
+
+  /// Half the width of the opening.
+  static const double halfWidth = 340;
+
+  /// A ship this close to the edge, inside the opening, sails through.
+  static const double passDepth = 230;
+
+  /// Distance from the edge where a captain arriving through the matching
+  /// gate of the next sea first appears.
+  static const double arrivalDepth = 520;
+
+  /// How far a ship is along the edge from the centre, and how far in from
+  /// the edge, as (along, depth).
+  (double, double) frame(double px, double py, double size) => switch (side) {
+    Compass.north => (px - x, py),
+    Compass.south => (px - x, size - py),
+    Compass.west => (py - y, px),
+    Compass.east => (py - y, size - px),
+  };
+
+  /// True when (px, py) is in the opening and close enough to the edge to
+  /// sail through.
+  bool passes(double px, double py, double size) {
+    final (along, depth) = frame(px, py, size);
+    return along.abs() < halfWidth && depth < passDepth;
+  }
+
+  /// A point [depth] in from the edge, in the middle of the opening.
+  (double, double) inside(double depth) => switch (side) {
+    Compass.north => (x, y + depth),
+    Compass.south => (x, y - depth),
+    Compass.west => (x + depth, y),
+    Compass.east => (x - depth, y),
+  };
+}
+
 /// Static layout of a region: islands, harbour and bounds. Pure Dart so the
 /// AI and collision rules can be unit tested.
 class WorldMap {
@@ -66,6 +114,7 @@ class WorldMap {
     this.territories = const [],
     this.outposts = const [],
     this.volcano,
+    this.gates = const [],
   });
 
   final double size;
@@ -79,6 +128,25 @@ class WorldMap {
 
   /// The smoking volcano of the Volcano Isles, if this sea has one.
   final Obstacle? volcano;
+
+  /// Cloud gates to the neighbouring oceans.
+  final List<SeaGate> gates;
+
+  /// The gate on [side], if the sea has one.
+  SeaGate? gateOn(Compass side) {
+    for (final g in gates) {
+      if (g.side == side) return g;
+    }
+    return null;
+  }
+
+  /// The gate that leads to [regionId], if any.
+  SeaGate? gateTo(String regionId) {
+    for (final g in gates) {
+      if (g.toRegionId == regionId) return g;
+    }
+    return null;
+  }
 
   /// Every harbour, the home port first.
   List<Harbor> get harbors => [Harbor(portX, portY, home: true), ...outposts];
@@ -197,6 +265,38 @@ class WorldMap {
       final solid = kind == IslandKind.reef ? art * 0.85 : art * 1.02;
       obstacles.add(Obstacle(x, y, solid, art, kind, rnd.nextInt(1 << 20)));
     }
+    // Cloud gates to the neighbouring oceans, in the middle of each edge.
+    final gates = <SeaGate>[
+      for (final side in Compass.values)
+        if (oceanBeyond(region.id, side) case final to?)
+          SeaGate(
+            side,
+            to,
+            switch (side) {
+              Compass.west => 0,
+              Compass.east => size,
+              _ => px,
+            },
+            switch (side) {
+              Compass.north => 0,
+              Compass.south => size,
+              _ => py,
+            },
+          ),
+    ];
+    // Keep the way to each gate open water: no island within a ship's
+    // length of the approach lane. Harbours and the volcano stay put.
+    obstacles.removeWhere((o) {
+      if (o.seed == harborSeed || o.seed == volcanoSeed) return false;
+      for (final g in gates) {
+        final (along, depth) = g.frame(o.x, o.y, size);
+        if (along.abs() < SeaGate.halfWidth + o.artRadius + 140 &&
+            depth < 900 + o.artRadius) {
+          return true;
+        }
+      }
+      return false;
+    });
     // Gang waters on opposite sides of the port, well out from home, and
     // the dreadnought's lair out near the edge: the further a captain sails
     // from the harbour, the bigger the ships. Big seas get an outpost of
@@ -228,6 +328,7 @@ class WorldMap {
       territories: territories,
       outposts: outposts,
       volcano: volcano,
+      gates: gates,
     );
   }
 

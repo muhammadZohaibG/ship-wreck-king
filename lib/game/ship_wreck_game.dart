@@ -8,6 +8,8 @@ import '../art/ship_25d_painter.dart';
 import '../art/ship_look.dart';
 import '../data/dialogue_data.dart';
 import '../data/factions_data.dart';
+import '../data/missions_data.dart';
+import '../data/ocean_graph.dart';
 import '../data/regions_data.dart';
 import '../models/enemy_definition.dart';
 import '../models/faction.dart';
@@ -40,6 +42,7 @@ import 'ships/ship_component.dart';
 import 'spawn_manager.dart';
 import 'world/island_component.dart';
 import 'world/ocean_world.dart';
+import 'world/sea_gate.dart';
 import 'world/sea_life.dart';
 import 'world/treasure_component.dart';
 import 'world/world_map.dart';
@@ -49,10 +52,14 @@ import 'world/world_map.dart';
 /// Flame owns the world (ocean, islands, ships, projectiles, particles);
 /// Flutter widgets observe [hud] and write [input].
 class ShipWreckGame extends FlameGame {
-  ShipWreckGame({required this.services, required this.region});
+  ShipWreckGame({required this.services, required this.region, this.arrivedBy});
 
   final Services services;
   final RegionDefinition region;
+
+  /// The edge of this sea the captain sailed in through, when arriving by a
+  /// cloud gate; null when setting out from port.
+  final Compass? arrivedBy;
 
   final GameHudState hud = GameHudState();
   final PlayerInput input = PlayerInput();
@@ -189,6 +196,10 @@ class ShipWreckGame extends FlameGame {
 
     world.add(sea);
     sea.add(WaterComponent(region, map));
+    for (final g in map.gates) {
+      sea.add(SeaGateComponent(g, standing: false));
+      sea.add(SeaGateComponent(g, standing: true));
+    }
     sea.addAll([
       fx.below,
       fx.above,
@@ -198,6 +209,12 @@ class ShipWreckGame extends FlameGame {
     ]);
     _addSeaLife();
 
+    // Through a gate the captain appears just inside the matching edge,
+    // already under way; otherwise at the port.
+    final entryGate = arrivedBy == null ? null : map.gateOn(arrivedBy!);
+    final spawn = entryGate == null
+        ? (map.spawnX, map.spawnY)
+        : entryGate.inside(SeaGate.arrivalDepth);
     final stats = prog.activeStats;
     var hp = prog.activeHealth;
     if (hp < 1) hp = stats.maxHealth * 0.25;
@@ -220,11 +237,15 @@ class ShipWreckGame extends FlameGame {
                 shots: prog.mountShots(shipId, m, i),
               ),
       ],
-      x: map.spawnX,
-      y: map.spawnY,
+      x: spawn.$1,
+      y: spawn.$2,
       health: hp,
       uid: nextUid(),
     );
+    if (entryGate != null) {
+      player.motion.heading = entryGate.side.inwardHeading;
+      player.motion.speed = player.motion.maxSpeed * 0.6;
+    }
     sea.add(player);
     _byUid[player.uid] = player;
     _streamIslands(0, force: true);
@@ -235,8 +256,8 @@ class ShipWreckGame extends FlameGame {
     camera.viewport.add(StormOverlay());
     camera.viewport.add(ColorGrade());
 
-    _camX = _lastPx = map.spawnX;
-    _camY = _lastPy = map.spawnY;
+    _camX = _lastPx = spawn.$1;
+    _camY = _lastPy = spawn.$2;
     focus.setValues(_camX, _camY);
     _look = player.motion.heading;
     Camera3D.yaw = -math.pi / 2 - _look;
@@ -307,6 +328,7 @@ class ShipWreckGame extends FlameGame {
       return true;
     });
     _zoneUpdate(step);
+    _gateUpdate(step);
     _advanceDay(step);
     _treasureUpdate(step);
     _cameraUpdate(step);
@@ -964,6 +986,57 @@ class ShipWreckGame extends FlameGame {
       hud.banner.value = BannerInfo(
         night ? 'Night falls over the sea' : 'Dawn breaks',
       );
+    }
+  }
+
+  double _gateHint = 0;
+  String? _gateHintFor;
+
+  /// Whether the ocean beyond [g] has been unlocked.
+  bool isGateOpen(SeaGate g) =>
+      services.profile.progression.isRegionUnlocked(g.toRegionId);
+
+  /// Sailing into a cloud gate takes the ship to the neighbouring ocean; a
+  /// sealed gate says what opens it.
+  void _gateUpdate(double dt) {
+    if (_gateHint > 0) _gateHint -= dt;
+    if (hud.phase.value != GamePhase.playing || hud.gateTravel.value != null) {
+      return;
+    }
+    final px = player.motion.x, py = player.motion.y;
+    for (final g in map.gates) {
+      final (along, depth) = g.frame(px, py, map.size);
+      if (along.abs() > SeaGate.halfWidth + 500 || depth > 1100) continue;
+      final open = isGateOpen(g);
+      if (open && g.passes(px, py, map.size)) {
+        hud.banner.value = BannerInfo(
+          'Sailing into ${regionById(g.toRegionId).name}…',
+        );
+        hud.gateTravel.value = GateCrossing(g.toRegionId, g.side.opposite);
+        return;
+      }
+      // A word as the gate comes into reach, once per gate.
+      if (_gateHint <= 0 && depth < 800 && along.abs() < SeaGate.halfWidth) {
+        if (_gateHintFor == g.toRegionId) continue;
+        _gateHintFor = g.toRegionId;
+        _gateHint = 6;
+        final to = regionById(g.toRegionId);
+        if (open) {
+          hud.banner.value = BannerInfo(
+            '${g.side.label} gate: sail through to ${to.name}',
+          );
+        } else {
+          final req = to.requiredMissionId == null
+              ? null
+              : missionById(to.requiredMissionId!);
+          hud.banner.value = BannerInfo(
+            req == null
+                ? '${to.name} is still sealed'
+                : '${to.name} is sealed — finish "${req.title}" to open it',
+            danger: true,
+          );
+        }
+      }
     }
   }
 
