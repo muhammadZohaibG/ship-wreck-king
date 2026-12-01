@@ -342,6 +342,22 @@ void main() {
     });
   });
 
+  group('Gate hints', () {
+    testWidgets('a hunt set in another sea points at the gate when nothing '
+        'is in sight', (tester) async {
+      final s = await setUpServices();
+      doneBefore(s, 'm6'); // m6: sink ships on the Pirate Coast
+      expect(s.profile.missions.currentMission!.id, 'm6');
+      final game = await start(tester, 'beginners_bay');
+      calmSea(game);
+      game.guide.show();
+      final t = game.hud.guideToast.value!;
+      expect(t.text, contains('cloud gate'));
+      expect(t.text, isNot(contains('Sail to Pirate')));
+      expect(game.guide.target, isNotNull);
+    });
+  });
+
   group('No button to jump to another sea', () {
     testWidgets('a goal in another sea shows no Sail button at all', (
       tester,

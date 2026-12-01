@@ -120,7 +120,7 @@ const List<MissionDefinition> kMissions = [
     coinReward: 250,
     xpReward: 90,
     regionId: 'pirate_coast',
-    hint: "Sail to Pirate Coast. Any enemy ship counts. Use the radar to find red dots and keep your cannon side facing them.",
+    hint: "Any enemy ship counts. Use the radar to find red dots and keep your cannon side facing them.",
     requiresMissionId: 'm5',
   ),
   MissionDefinition(

@@ -122,20 +122,29 @@ class MissionGuide {
         _sail('Follow the golden arrow across open water.');
       case MissionObjective.collectTreasure:
         _treasure() ||
-            _sail('No chest in sight. Explore and watch the gold dots.');
+            _orGate(
+              here,
+              sea,
+              'No chest in sight. Explore and watch the gold dots.',
+            );
       case MissionObjective.purchaseUpgrade:
       case MissionObjective.upgradeShip:
       case MissionObjective.upgradeCannon:
         _harbor('Sail back to your harbour and open the Dockyard.');
       case MissionObjective.destroyAny:
-        _enemy() || _sail('No enemy in sight. Sail on and watch the radar.');
+        _enemy() ||
+            _orGate(
+              here,
+              sea,
+              'No enemy in sight. Sail on and watch the radar.',
+            );
       case MissionObjective.destroyType:
         // Kills count in any sea, so hunt the nearest one of its kind.
         _enemy(type: m.enemyType) ||
-            _sail(
-              here
-                  ? 'None in sight yet. Sail on and watch the radar.'
-                  : 'None here. They are most common in $sea.',
+            _orGate(
+              here,
+              sea,
+              'None in sight yet. Sail on and watch the radar.',
             );
       case MissionObjective.defendHarbor:
         if (!here) {
@@ -211,7 +220,11 @@ class MissionGuide {
       case MissionObjective.lootWrecks:
         _treasure(wrecks: true) ||
             _enemy() ||
-            _sail('Sink enemy ships, then sail over their wrecks.');
+            _orGate(
+              here,
+              sea,
+              'Sink enemy ships, then sail over their wrecks.',
+            );
       case MissionObjective.race:
         if (!here) {
           _elsewhere('The race is in $sea.');
@@ -252,6 +265,14 @@ class MissionGuide {
         ? 'nearby'
         : 'far away';
     return '$dir, $far';
+  }
+
+  /// Nothing to aim at: in the mission's own sea explore it, in another sea
+  /// head for the gate that leads there (the hunt is richest there).
+  bool _orGate(bool here, String sea, String say) {
+    if (here) return _sail(say);
+    _elsewhere('Nothing to aim at here. This hunt is best in $sea.');
+    return true;
   }
 
   /// The goal is in another sea: the way there is through the cloud gates.
