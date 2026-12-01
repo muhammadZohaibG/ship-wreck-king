@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import '../art/story_scene_painter.dart';
 import '../data/story_data.dart';
 import '../models/mission_definition.dart';
+import '../services/services.dart';
 import '../services/story_service.dart';
 import '../widgets/game_text.dart';
 import '../widgets/ui/game_style.dart';
@@ -33,7 +34,13 @@ class StoryPlayerScreen extends StatefulWidget {
 
 class _StoryPlayerScreenState extends State<StoryPlayerScreen>
     with SingleTickerProviderStateMixin {
-  static const double _charsPerSecond = 46;
+  /// Slow, so the text arrives about as fast as the narrator speaks.
+  static const double _charsPerSecond = 15;
+
+  /// Narrator speed (0.5 is normal talking) and the pause before the next
+  /// page, so the story is told slowly.
+  static const double _speechRate = 0.38;
+  static const Duration _pause = Duration(milliseconds: 1600);
 
   late final Ticker _ticker;
   final ValueNotifier<double> _time = ValueNotifier(0);
@@ -42,6 +49,11 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
   double _typed = 0;
   int _page = 0;
   bool _closing = false;
+  bool _speaking = false;
+  int _gen = 0;
+  late final bool _voiced;
+
+  Services get _s => Services.instance;
 
   StoryPage get _current => widget.pages[_page];
   String get _text => StoryService.fill(_current.text);
@@ -51,6 +63,8 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
   @override
   void initState() {
     super.initState();
+    _voiced = _s.voice.canSpeak('en') && _s.audio.voiceVolume > 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _say());
     _ticker = createTicker((d) {
       final dt = (d - _last).inMicroseconds / 1e6;
       _last = d;
@@ -58,21 +72,78 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
       if (!_pageDone) {
         _typed += dt * _charsPerSecond;
         _shown.value = _typed.floor().clamp(0, _text.length);
+        if (_pageDone) _autoAdvance();
       }
     })..start();
   }
 
   @override
   void dispose() {
+    _silence();
     _ticker.dispose();
     _time.dispose();
     _shown.dispose();
     super.dispose();
   }
 
+  /// Reads the page aloud, slowly, in the narrator's voice (Old Salt gets a
+  /// deeper one). The music dips while the story is told.
+  void _say() {
+    if (!_voiced || !mounted) return;
+    final gen = ++_gen;
+    _speaking = true;
+    _s.audio.duck(true);
+    _s.voice
+        .speak(
+          _text,
+          'en',
+          _s.audio.voiceVolume,
+          rate: _speechRate,
+          pitch: _current.speaker == kOldSalt ? 0.7 : 0.95,
+          timeout: const Duration(seconds: 60),
+        )
+        .then((_) {
+          if (gen != _gen || !mounted) return;
+          _speaking = false;
+          _s.audio.duck(false);
+          _autoAdvance();
+        });
+  }
+
+  void _silence() {
+    _gen++;
+    if (_voiced) {
+      _s.voice.stop();
+      _s.audio.duck(false);
+    }
+    _speaking = false;
+  }
+
+  /// With a voice, a page that has been typed and spoken moves on by itself
+  /// after a pause. The last page waits for a tap.
+  void _autoAdvance() {
+    if (!_voiced || _speaking || !_pageDone || _lastPage || _closing) return;
+    final page = _page, gen = _gen;
+    Future<void>.delayed(_pause, () {
+      if (!mounted || _closing || page != _page || gen != _gen) return;
+      if (_speaking || !_pageDone) return;
+      _next();
+    });
+  }
+
+  void _next() {
+    setState(() {
+      _page++;
+      _typed = 0;
+      _shown.value = 0;
+    });
+    _say();
+  }
+
   void _close() {
     if (_closing) return;
     _closing = true;
+    _silence();
     Navigator.of(context).pop(true);
   }
 
@@ -86,11 +157,7 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
       _close();
       return;
     }
-    setState(() {
-      _page++;
-      _typed = 0;
-      _shown.value = 0;
-    });
+    _next();
   }
 
   @override
@@ -125,7 +192,7 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
                         Expanded(
                           child: GameText(
                             widget.title,
-                            size: 20,
+                            size: 24,
                             display: true,
                             color: GameColors.goldLight,
                             outline: true,
@@ -157,7 +224,7 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
     final task = _lastPage ? widget.task : null;
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
       decoration: BoxDecoration(
         color: const Color(0xDD071827),
         borderRadius: BorderRadius.circular(20),
@@ -175,7 +242,7 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
               padding: const EdgeInsets.only(bottom: 4),
               child: GameText(
                 page.speaker!,
-                size: 15,
+                size: 20,
                 display: true,
                 color: GameColors.gold,
               ),
@@ -190,12 +257,12 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
                 children: [
                   Opacity(
                     opacity: 0,
-                    child: GameText(text, size: 17, weight: FontWeight.w500),
+                    child: GameText(text, size: 25, weight: FontWeight.w600),
                   ),
                   GameText(
                     text.substring(0, n.clamp(0, text.length)),
-                    size: 17,
-                    weight: FontWeight.w500,
+                    size: 25,
+                    weight: FontWeight.w600,
                     color: GameColors.white,
                   ),
                 ],
@@ -241,7 +308,7 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
                           : _lastPage
                           ? widget.finishLabel
                           : 'Tap to continue',
-                      size: 13,
+                      size: 15,
                       color: GameColors.muted,
                     ),
                   ),
@@ -272,12 +339,12 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen>
             children: [
               const GameText(
                 'YOUR TASK',
-                size: 12,
+                size: 14,
                 color: GameColors.gold,
                 weight: FontWeight.w800,
               ),
-              GameText(m.title, size: 16, display: true),
-              GameText(m.description, size: 14, color: GameColors.white),
+              GameText(m.title, size: 21, display: true),
+              GameText(m.description, size: 17, color: GameColors.white),
             ],
           ),
         ),

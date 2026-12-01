@@ -124,7 +124,7 @@ class StoryService {
         if (oceanBeyond(from, side) == to) {
           pages.add(
             StoryPage(
-              'A cloud gate opens to the ${side.label.toLowerCase()}. Sail ${side.label.toLowerCase()} to the edge of the sea to reach ${regionById(to).name}.',
+              'A cloud gate opens to the ${side.label.toLowerCase()}. Sail ${side.label.toLowerCase()} to reach ${regionById(to).name}.',
               StoryScene.dawn,
             ),
           );

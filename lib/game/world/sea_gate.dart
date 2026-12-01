@@ -228,7 +228,7 @@ class SeaGateComponent extends Component with HasGameReference<ShipWreckGame> {
       // A flicker of lightning inside the cloud.
       final flash = math.sin(_t * 1.7 + i * 2.1);
       if (flash > 0.93) {
-        _p.color = const Color(0x66FFF6C8);
+        _p.color = const Color(0x33FFF6C8);
         canvas.drawCircle(Offset(0, -140 + bob), r * 0.7, _p);
       }
       canvas.restore();
@@ -246,7 +246,7 @@ class SeaGateComponent extends Component with HasGameReference<ShipWreckGame> {
         text: TextSpan(
           text: to.name,
           style: TextStyle(
-            fontSize: 70,
+            fontSize: 44,
             fontWeight: FontWeight.w900,
             color: open ? const Color(0xFFFFFFFF) : const Color(0xFFFFD0CC),
             shadows: const [Shadow(color: Color(0xFF000000), blurRadius: 10)],
@@ -260,7 +260,7 @@ class SeaGateComponent extends Component with HasGameReference<ShipWreckGame> {
               ? '${gate.side.label} gate'
               : '${gate.side.label} gate — sealed',
           style: TextStyle(
-            fontSize: 44,
+            fontSize: 30,
             fontWeight: FontWeight.w700,
             color: open ? const Color(0xFFFFE08A) : const Color(0xFFFF8A80),
             shadows: const [Shadow(color: Color(0xFF000000), blurRadius: 8)],
@@ -270,14 +270,16 @@ class SeaGateComponent extends Component with HasGameReference<ShipWreckGame> {
       )..layout();
     }
     final label = _label!, sub = _sub!;
-    final w = math.max(label.width, sub.width) + 70;
-    final h = label.height + sub.height + 30;
-    final c = _at(0, 30);
+    final w = math.max(label.width, sub.width) + 50;
+    final h = label.height + sub.height + 22;
+    // On the water in front of the opening, low enough to stay clear of
+    // the HUD when the gate is near.
+    final c = _at(0, -330);
     canvas.save();
     canvas.translate(c.dx, c.dy);
     Camera3D.standUp(canvas);
     final bob = math.sin(_t * 1.4) * 8;
-    canvas.translate(0, -(open ? 330 : 470) + bob);
+    canvas.translate(0, -110 + bob);
     final box = RRect.fromRectAndRadius(
       Rect.fromCenter(center: Offset.zero, width: w, height: h),
       const Radius.circular(36),

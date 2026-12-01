@@ -84,31 +84,32 @@ class StoryChapter {
 
 const kOldSalt = 'Old Salt';
 
-/// The story from the first page: how it began.
+/// The story from the first page: how it began. Short lines, simple words:
+/// they are read aloud, slowly, and shown in big letters.
 const List<StoryPage> kPrologue = [
   StoryPage(
-    'Long ago the seas were free. Traders, fishers and sailors crossed from island to island under one law: help whoever flies the flag of the sea.',
+    'Long ago, the sea was free. Ships sailed from island to island. Everyone helped each other.',
     StoryScene.freeSeas,
   ),
   StoryPage(
-    'Then came the Sea Emperor. With a fleet of black-sailed warships he made the pirate gangs kneel, the Crimson Fleet and the Black Tide, and took every ocean for himself.',
+    'Then the Sea Emperor came. He had a huge black fleet. He took every ocean.',
     StoryScene.armada,
   ),
   StoryPage(
-    'One night his ships burned {name}\'s home harbour. The Harbour Guard held the walls until dawn. Almost nobody was left.',
+    'One night, his ships burned {name}\'s home. The Harbour Guard fought until morning. Almost no one was left.',
     StoryScene.burningPort,
   ),
   StoryPage(
-    'In the ashes lay one broken old ship, all that remained of {name}\'s family. Its captain used to say: "Whoever masters the wrecks masters the sea."',
+    '{name} found one old, broken ship. It was all the family had left. "Master the wrecks, and you master the sea," Father used to say.',
     StoryScene.wreck,
   ),
   StoryPage(
-    'Ye have the sea in yer blood, {name}. Patch her up, sink a few pirates, earn some gold. Every great captain began with a leaky boat and a stubborn heart.',
+    'Fix her up, {name}. Sink some pirates. Earn some gold. Every great captain starts small.',
     StoryScene.oldSalt,
     speaker: kOldSalt,
   ),
   StoryPage(
-    'Eight oceans lie between {name} and the Emperor\'s throne. Each is ruled by a fearsome captain, and each is joined to the next by a gate in the clouds that opens only to those who prove themselves.',
+    'Eight oceans lie ahead. Each has a fierce captain. Gates in the clouds link them all.',
     StoryScene.dawn,
   ),
   StoryPage('This is the tale of the Ship Wreck King.', StoryScene.title),
@@ -120,56 +121,56 @@ const List<StoryChapter> kChapters = [
     'beginners_bay',
     1,
     6,
-    'Learn the wheel, sink the Emperor\'s scouts and rebuild your ship.',
+    'Learn to sail. Sink the scouts. Fix up your ship.',
   ),
   StoryChapter(
     'The Pirate Coast',
     'pirate_coast',
     7,
     10,
-    'The Crimson Fleet raids the coast. Defend the harbour that took you in.',
+    'Pirates attack the coast. Save the harbour.',
   ),
   StoryChapter(
     'The Black Storm',
     'stormy_waters',
     11,
     18,
-    'Sail into the storm and face the pirate Black Storm.',
+    'Sail into the storm. Beat the Black Storm.',
   ),
   StoryChapter(
     'The Forbidden Islands',
     'forbidden_islands',
     19,
     23,
-    'A hidden archipelago of treasure, guarded by elite pirates.',
+    'Hidden treasure. Elite pirates.',
   ),
   StoryChapter(
     'The Coral Reefs',
     'coral_reefs',
     24,
     31,
-    'Bright reefs hide a monster and a tyrant who guards the road north.',
+    'A sea monster. A tyrant. A road north.',
   ),
   StoryChapter(
     'The Smuggler\'s Strait',
     'smugglers_strait',
     32,
     37,
-    'Fight through the warships and learn the Emperor\'s secret.',
+    'Warships everywhere. Learn the Emperor\'s secret.',
   ),
   StoryChapter(
     'The Volcano Isles',
     'volcano_isles',
     38,
     45,
-    'Where the Emperor\'s cannons are forged, the Magma Admiral waits.',
+    'Where the Emperor\'s cannons are made.',
   ),
   StoryChapter(
     'The King\'s Ocean',
     'kings_ocean',
     46,
     53,
-    'The throne of the sea. Defeat the Sea Emperor and become king.',
+    'Beat the Sea Emperor. Become king.',
   ),
 ];
 
@@ -183,11 +184,11 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'Beginner\'s Bay. Warm turquoise water, small islands, and a harbour that smells of fresh tar. Here every captain learns to sail.',
+        'This is Beginner\'s Bay. The water is warm and calm. Here, every captain learns to sail.',
         StoryScene.bay,
       ),
       StoryPage(
-        'Don\'t fight the wheel, {name}. Lean on it, let the wind do the work. Sail the bay a while and she will start to answer ye.',
+        'Take the wheel, {name}. Go slow. Your ship will learn you. And you will learn her.',
         StoryScene.oldSalt,
         speaker: kOldSalt,
       ),
@@ -195,18 +196,18 @@ const List<StoryBeat> kStoryBeats = [
   ),
   StoryBeat('c1_scouts', 'The Sealed Letter', StoryTrigger.done, 2, [
     StoryPage(
-      'Among the wreckage of the scouts floated a sealed letter. It bears the black sail of the Sea Emperor.',
+      'The scouts had a letter. It had the Emperor\'s black sail on it.',
       StoryScene.bay,
     ),
     StoryPage(
-      'He is watching the bay. If his scouts do not return, he will send more. Get stronger, {name}, and quickly.',
+      'He is watching this bay. Get stronger, {name}. And be quick.',
       StoryScene.oldSalt,
       speaker: kOldSalt,
     ),
   ]),
   StoryBeat('c1_whales', 'The Song of the Whales', StoryTrigger.done, 4, [
     StoryPage(
-      'The whales sing low across the water. Old sailors say they sing like this before a great storm, or before a great change.',
+      'The whales are singing. Old sailors say a big change is coming.',
       StoryScene.bay,
     ),
   ]),
@@ -218,11 +219,11 @@ const List<StoryBeat> kStoryBeats = [
     gateTo: 'pirate_coast',
     [
       StoryPage(
-        'Your old wreck is a ship again, with new timbers, new cannons and a fresh coat of paint. The crew cheers when she cuts the waves.',
+        'Your old wreck is a real ship now. New wood. New cannons. New paint.',
         StoryScene.bay,
       ),
       StoryPage(
-        'The bay is too small for ye now, {name}. Beyond the clouds the real sea begins.',
+        'The bay is too small for you now, {name}. The real sea is waiting.',
         StoryScene.oldSalt,
         speaker: kOldSalt,
       ),
@@ -237,11 +238,11 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The Pirate Coast. Rocky shores, hidden coves and the red sails of the Crimson Fleet. The Emperor\'s gangs do as they please here.',
+        'This is the Pirate Coast. Rocky shores. Hidden coves. Red pirate sails.',
         StoryScene.coast,
       ),
       StoryPage(
-        'A Harbour Guard captain hails your ship from the dock: "Another armed ship! Thank the tides. We need every cannon we can get."',
+        'A new ship with cannons! Thank the tides. We need your help!',
         StoryScene.coast,
         speaker: 'Harbour Guard',
       ),
@@ -249,7 +250,7 @@ const List<StoryBeat> kStoryBeats = [
   ),
   StoryBeat('c2_wrecks', 'What the Sea Gives Back', StoryTrigger.done, 8, [
     StoryPage(
-      'Among the salvage you find a brass compass stamped with your family\'s crest. Your father\'s ship went down on this coast.',
+      'You found a brass compass in the wreck. It has your family\'s mark. Your father\'s ship sank here.',
       StoryScene.wreck,
     ),
   ]),
@@ -261,11 +262,11 @@ const List<StoryBeat> kStoryBeats = [
     gateTo: 'stormy_waters',
     [
       StoryPage(
-        'The raiders burn and sink, and the harbour still stands. The Guard raises your flag beside theirs.',
+        'The raiders are gone. The harbour is safe. The Guard raises your flag.',
         StoryScene.coast,
       ),
       StoryPage(
-        'The Crimson Fleet is only the Emperor\'s fist. His Black Tide gang hides in the storm to the east, under a captain called the Black Storm.',
+        'The Crimson Fleet is only the Emperor\'s fist. The Black Tide hides in the storm. Its leader is the Black Storm.',
         StoryScene.storm,
         speaker: 'Harbour Guard',
       ),
@@ -280,11 +281,11 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'Stormy Waters. Black clouds, towering waves and lightning that turns the night white. Only fools and legends sail here.',
+        'This is Stormy Waters. Black clouds. Huge waves. Lightning all around.',
         StoryScene.storm,
       ),
       StoryPage(
-        'Keep yer hull strong and yer cannons ready, {name}. The Black Tide knows these waves better than any map.',
+        'Keep your hull strong, {name}. The Black Tide knows these waves well.',
         StoryScene.oldSalt,
         speaker: kOldSalt,
       ),
@@ -298,7 +299,7 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The waves are higher the deeper you sail. If you mean to face the Black Storm you will need heavier guns and a tougher hull.',
+        'The waves grow taller out here. To beat the Black Storm, you need stronger guns and a tougher hull.',
         StoryScene.storm,
       ),
     ],
@@ -311,11 +312,11 @@ const List<StoryBeat> kStoryBeats = [
     gateTo: 'forbidden_islands',
     [
       StoryPage(
-        'The Black Storm sinks beneath the waves, and the clouds begin to part. The Black Tide scatters.',
+        'The Black Storm sinks. The clouds begin to part. The Black Tide runs away.',
         StoryScene.storm,
       ),
       StoryPage(
-        'In his cabin you find a torn chart of an island chain marked "Forbidden". The Emperor\'s treasure ships sail there.',
+        'In his cabin is a torn map. It shows the Forbidden Islands. The Emperor\'s treasure ships go there.',
         StoryScene.forbidden,
       ),
     ],
@@ -329,18 +330,18 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The Forbidden Islands. Emerald jungles, white sand and a silence that feels like someone is watching.',
+        'These are the Forbidden Islands. Green jungles. White sand. It feels like someone is watching.',
         StoryScene.forbidden,
       ),
       StoryPage(
-        'Elite pirates guard every cove. Whatever the Emperor hides here, he does not want it found.',
+        'Elite pirates guard every cove. The Emperor is hiding something here.',
         StoryScene.forbidden,
       ),
     ],
   ),
   StoryBeat('c4_mid', 'A Call in the Fog', StoryTrigger.done, 22, [
     StoryPage(
-      'A message washes ashore in a bottle: "Come to the north of the reefs. The Reef Tyrant must be stopped." It is signed with your father\'s mark.',
+      'A bottle washes ashore. Inside is a message. "Come to the reefs. Stop the Reef Tyrant." It has your father\'s mark.',
       StoryScene.forbidden,
     ),
   ]),
@@ -352,7 +353,7 @@ const List<StoryBeat> kStoryBeats = [
     gateTo: 'coral_reefs',
     [
       StoryPage(
-        'The elite captains fall one by one. The islands are quiet again, and the road west lies open.',
+        'The elite captains are beaten. The islands are quiet again. The way west is open.',
         StoryScene.forbidden,
       ),
     ],
@@ -366,11 +367,11 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The Coral Reefs. Water as clear as glass over bright coral, and pirate fleets hiding their loot in every sandbar.',
+        'These are the Coral Reefs. The water is clear as glass. Pirates hide their loot here.',
         StoryScene.reefs,
       ),
       StoryPage(
-        'Watch the shallows, {name}. They look gentle, but the reef has sunk more ships than any pirate.',
+        'Watch the shallows, {name}. They look gentle. But reefs have sunk many ships.',
         StoryScene.oldSalt,
         speaker: kOldSalt,
       ),
@@ -378,7 +379,7 @@ const List<StoryBeat> kStoryBeats = [
   ),
   StoryBeat('c5_monster', 'Something Below', StoryTrigger.done, 28, [
     StoryPage(
-      'Whatever you fought beneath the waves was no ordinary sea creature. The Emperor\'s forge-masters feed it to guard his reefs.',
+      'That was no normal sea monster. The Emperor\'s men feed it. It guards his reefs.',
       StoryScene.reefs,
     ),
   ]),
@@ -390,7 +391,7 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The Reef Tyrant\'s flagship rises from the coral like a fortress. Every cannon on her deck is aimed at you.',
+        'The Reef Tyrant\'s ship rises from the coral. It looks like a fortress. All its cannons aim at you.',
         StoryScene.reefs,
       ),
     ],
@@ -403,7 +404,7 @@ const List<StoryBeat> kStoryBeats = [
     gateTo: 'smugglers_strait',
     [
       StoryPage(
-        'The Tyrant\'s flagship slips under the reef. In her cabin you find the signal book of the smugglers who supply the Emperor.',
+        'The Tyrant\'s ship sinks into the reef. In his cabin is a secret book. It names the smugglers who help the Emperor.',
         StoryScene.reefs,
       ),
     ],
@@ -417,14 +418,14 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'Smuggler\'s Strait. A narrow sea packed with warships, where every captain keeps one eye on his cargo and one on his neighbour.',
+        'This is Smuggler\'s Strait. A narrow sea full of warships. Everyone here watches everyone.',
         StoryScene.strait,
       ),
     ],
   ),
   StoryBeat('c6_beacon', 'A Light in the Dark', StoryTrigger.done, 34, [
     StoryPage(
-      'The rescued crew swear to follow you. "The Emperor\'s cannons are forged in the Volcano Isles. Cut the forge and his fleet falls silent."',
+      'The rescued crew will follow you now. "The Emperor\'s cannons are made in the Volcano Isles," they say. "Stop the forge. Stop his fleet."',
       StoryScene.strait,
       speaker: 'Rescued crew',
     ),
@@ -437,7 +438,7 @@ const List<StoryBeat> kStoryBeats = [
     gateTo: 'volcano_isles',
     [
       StoryPage(
-        'The smugglers hand over the last of the Emperor\'s gunpowder. His supply line is cut, and north the sky glows red.',
+        'The smugglers give you the Emperor\'s last gunpowder. His supplies are cut. To the north, the sky glows red.',
         StoryScene.volcano,
       ),
     ],
@@ -451,11 +452,11 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The Volcano Isles. Black rocks, ash clouds and the glow of the forge that arms the Emperor\'s fleet.',
+        'These are the Volcano Isles. Black rocks. Ash clouds. The forge glows in the dark.',
         StoryScene.volcano,
       ),
       StoryPage(
-        'Only the bravest return from here, {name}. But then, ye are not here to return. Ye are here to finish it.',
+        'Few come back from here, {name}. But you did not come to go back. You came to finish this.',
         StoryScene.oldSalt,
         speaker: kOldSalt,
       ),
@@ -463,7 +464,7 @@ const List<StoryBeat> kStoryBeats = [
   ),
   StoryBeat('c7_kraken', 'The Kraken', StoryTrigger.done, 42, [
     StoryPage(
-      'The kraken\'s tentacles sink back into the dark water. Even the sea itself has started to answer your cannons.',
+      'The kraken sinks back into the dark. Even the sea fears your cannons now.',
       StoryScene.volcano,
     ),
   ]),
@@ -475,7 +476,7 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The Magma Admiral\'s ship burns red from keel to mast. He guards the forge, and he will not let you pass.',
+        'The Magma Admiral\'s ship glows red. He guards the forge. He will not let you pass.',
         StoryScene.volcano,
       ),
     ],
@@ -488,11 +489,11 @@ const List<StoryBeat> kStoryBeats = [
     gateTo: 'kings_ocean',
     [
       StoryPage(
-        'The Admiral\'s flagship breaks apart in a cloud of steam, and the forge fires die. The Emperor\'s fleet will not be reinforced.',
+        'His ship breaks apart in a cloud of steam. The forge fires go out. The Emperor\'s fleet gets no more cannons.',
         StoryScene.volcano,
       ),
       StoryPage(
-        'There is one sea left, {name}, and one throne.',
+        'One sea left, {name}. One throne.',
         StoryScene.oldSalt,
         speaker: kOldSalt,
       ),
@@ -507,11 +508,11 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The King\'s Ocean. Deep blue water, golden light, and the Sea Emperor\'s throne on the horizon.',
+        'This is the King\'s Ocean. Deep blue water. Golden light. The Emperor\'s throne is ahead.',
         StoryScene.kings,
       ),
       StoryPage(
-        'Everything you have learned begins here: the wheel, the cannons, the storms, the reefs. Make it count.',
+        'Use everything you have learned. The wheel. The cannons. The storms. Make it count.',
         StoryScene.kings,
       ),
     ],
@@ -524,7 +525,7 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'The Emperor\'s flagship is the biggest ship the seas have ever seen. Forge your final guns and armour before you face him.',
+        'The Emperor\'s ship is the biggest ever built. Make your final guns and armour first.',
         StoryScene.kings,
       ),
     ],
@@ -537,11 +538,11 @@ const List<StoryBeat> kStoryBeats = [
     showTask: true,
     [
       StoryPage(
-        'Sink a few of his ships and he will come for you himself. The Sea Emperor rises over the horizon, black sails blotting out the sun.',
+        'Sink a few of his ships. He will come for you himself. The Sea Emperor rises over the horizon.',
         StoryScene.kings,
       ),
       StoryPage(
-        'Keep moving, {name}! Fire every mount that faces him. This is the one fight the whole sea will remember!',
+        'Keep moving, {name}! Fire every cannon you can! The whole sea is watching!',
         StoryScene.oldSalt,
         speaker: kOldSalt,
       ),
@@ -549,15 +550,15 @@ const List<StoryBeat> kStoryBeats = [
   ),
   StoryBeat('c8_end', 'The Ship Wreck King', StoryTrigger.done, 53, [
     StoryPage(
-      'The Sea Emperor\'s flagship breaks in two and slips into the deep. The black sails fall, and for the first time in years the sea is quiet.',
+      'The Emperor\'s ship breaks in two. It sinks into the deep. For the first time in years, the sea is quiet.',
       StoryScene.kings,
     ),
     StoryPage(
-      'Every pirate, every trader and every sailor on the water looks up as one lone ship raises the flag of the sea.',
+      'Every sailor looks up. One lone ship raises the flag of the sea.',
       StoryScene.crown,
     ),
     StoryPage(
-      'The wrecks bow to {name}. The seas are free again, and they have a new king.',
+      'The wrecks bow to {name}. The seas are free again. And they have a new king.',
       StoryScene.crown,
     ),
     StoryPage('{name}, the Ship Wreck King.', StoryScene.title),

@@ -51,17 +51,28 @@ class VoiceService {
   bool canSpeak(String lang) => _ready && _locale[lang] != null;
 
   /// Speaks [text]; the returned future completes when speech ends.
-  Future<void> speak(String text, String lang, double volume) async {
+  ///
+  /// [rate] is the speed (0.5 is normal talking) and [pitch] the voice depth
+  /// (1 is normal, lower is deeper). A long story line may take [timeout].
+  Future<void> speak(
+    String text,
+    String lang,
+    double volume, {
+    double rate = 0.48,
+    double pitch = 1.0,
+    Duration timeout = const Duration(seconds: 8),
+  }) async {
     final code = _locale[lang];
     if (!_ready || code == null || volume <= 0) return;
     try {
       await stop();
       await _tts!.setLanguage(code);
       await _tts!.setVolume(volume.clamp(0.0, 1.0));
-      await _tts!.setSpeechRate(0.48);
+      await _tts!.setSpeechRate(rate);
+      await _tts!.setPitch(pitch);
       _done = Completer<void>();
       await _tts!.speak(text);
-      await _done!.future.timeout(const Duration(seconds: 8), onTimeout: () {});
+      await _done!.future.timeout(timeout, onTimeout: () {});
     } catch (e) {
       debugPrint('VoiceService: speak failed: $e');
     }
