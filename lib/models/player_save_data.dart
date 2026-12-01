@@ -14,6 +14,7 @@ class GameSettings {
     this.graphicsQuality = 1,
     this.aimAssist = true,
     this.autoFire = true,
+    this.storyScenes = true,
     this.textLanguage = 'en',
     this.voiceLanguage = 'en',
     this.speakName = true,
@@ -37,6 +38,9 @@ class GameSettings {
 
   /// Cannons facing an enemy fire by themselves.
   bool autoFire;
+
+  /// Tell the story (opening and chapter scenes) as the game goes on.
+  bool storyScenes;
 
   /// On-screen text language: 'en' or 'ur'.
   String textLanguage;
@@ -70,6 +74,7 @@ class GameSettings {
     'graphicsQuality': graphicsQuality,
     'aimAssist': aimAssist,
     'autoFire': autoFire,
+    'storyScenes': storyScenes,
     'textLanguage': textLanguage,
     'voiceLanguage': voiceLanguage,
     'speakName': speakName,
@@ -92,6 +97,7 @@ class GameSettings {
       graphicsQuality: _int(j['graphicsQuality'], 1).clamp(0, 2),
       aimAssist: _bool(j['aimAssist'], true),
       autoFire: _bool(j['autoFire'], true),
+      storyScenes: _bool(j['storyScenes'], true),
       textLanguage: _lang(j['textLanguage'], 'en'),
       voiceLanguage: _lang(j['voiceLanguage'], 'en'),
       speakName: _bool(j['speakName'], true),

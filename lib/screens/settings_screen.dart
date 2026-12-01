@@ -248,6 +248,11 @@ class SettingsScreen extends StatelessWidget {
                         st.aimAssist,
                         (v) => _change((s) => s.aimAssist = v),
                       ),
+                      _switch(
+                        'Story scenes (tell the story as you play)',
+                        st.storyScenes,
+                        (v) => _change((s) => s.storyScenes = v),
+                      ),
                       _switch('Vibration', st.vibration, (v) {
                         _change((s) => s.vibration = v);
                         if (v) Services.instance.vibrate(heavy: true);

@@ -23,6 +23,8 @@ Future<Services> setUpServices({MemoryStorage? storage}) async {
   );
   Services.instance = s;
   await s.profile.load();
+  // Tests that are not about the story run without its scenes.
+  s.profile.settings.storyScenes = false;
   return s;
 }
 

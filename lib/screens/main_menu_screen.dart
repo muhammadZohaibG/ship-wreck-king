@@ -23,6 +23,9 @@ import 'missions_screen.dart';
 import 'region_select_screen.dart';
 import 'settings_screen.dart';
 import 'shop_screen.dart';
+import 'story_screen.dart';
+import '../data/story_data.dart';
+import '../services/story_service.dart';
 import 'ship_collection_screen.dart';
 import 'treasure_screen.dart';
 
@@ -47,7 +50,7 @@ class _MainMenuScreenState extends State<MainMenuScreen>
   void initState() {
     super.initState();
     _menuAudio();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tour());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _firstVisit());
   }
 
   // Targets the pirate points at during the first-visit tour.
@@ -55,6 +58,16 @@ class _MainMenuScreenState extends State<MainMenuScreen>
   final _kStart = GlobalKey(), _kFleet = GlobalKey(), _kDock = GlobalKey();
   final _kTreasure = GlobalKey(), _kMissions = GlobalKey();
   final _kShop = GlobalKey(), _kSettings = GlobalKey();
+
+  /// A captain who has never heard how it all began hears it first, then
+  /// the quartermaster shows the menu.
+  Future<void> _firstVisit() async {
+    if (StoryService.enabled && !StoryService.prologueSeen()) {
+      await playPrologue(context);
+      if (!mounted) return;
+    }
+    _tour();
+  }
 
   void _tour() => CoachTour.maybeRun(context, 'home', [
     const CoachStep(
@@ -346,6 +359,15 @@ class _MainMenuScreenState extends State<MainMenuScreen>
           },
         ),
         const SizedBox(height: 14),
+        MenuCard(
+          label: 'Story',
+          subtitle:
+              'Chapter ${kChapters.indexOf(StoryService.currentChapter(missions.currentMission)) + 1}: ${StoryService.currentChapter(missions.currentMission).title}',
+          icon: Icons.menu_book_rounded,
+          accent: GameColors.goldLight,
+          onTap: () => _go(const StoryScreen()),
+        ),
+        const SizedBox(height: 12),
         pair(
           MenuCard(
             key: _kFleet,

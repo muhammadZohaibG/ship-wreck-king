@@ -20,6 +20,7 @@ import '../game/ship_wreck_game.dart';
 import '../services/monetization/ad_service.dart';
 import '../services/localization.dart';
 import '../services/services.dart';
+import '../services/story_service.dart';
 import '../widgets/coach/coach_tour.dart';
 import '../widgets/game_button.dart';
 import '../widgets/monetization/ad_offer_button.dart';
@@ -29,6 +30,7 @@ import '../widgets/game_text.dart';
 import '../widgets/wood_panel.dart';
 import 'defeat_screen.dart';
 import 'dockyard_screen.dart';
+import 'story_screen.dart';
 import 'victory_screen.dart';
 
 /// Hosts one [ShipWreckGame] sortie plus its Flutter HUD and overlays.
@@ -61,9 +63,51 @@ class _GameplayScreenState extends State<GameplayScreen>
       arrivedBy: widget.arrivedBy,
     );
     _game.hud.gateTravel.addListener(_onGate);
+    _game.hud.missionTitle.addListener(_onMissionChanged);
     // Frosted panels cost a little each frame; skip them on low graphics.
     HudTheme.enableBlur = _s.profile.settings.graphicsQuality >= 1;
+    _intro = _openingStory();
     _waitForBattle();
+  }
+
+  // ------------------------------------------------------------- story
+
+  Future<void> _intro = Future.value();
+  bool _storyBusy = false;
+
+  /// The story part due when the sortie begins is told before anything else.
+  Future<void> _openingStory() async {
+    if (!StoryService.enabled) return;
+    for (var i = 0; i < 60 && !_game.isReady; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    await _storyCheck();
+  }
+
+  /// A mission was finished (or begun): tell the next part of the story if
+  /// one is due, once the "mission complete" banner has had its moment.
+  void _onMissionChanged() {
+    if (!StoryService.enabled || !_game.isReady) return;
+    Future<void>.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted) _storyCheck();
+    });
+  }
+
+  /// Tells every story part that is due, one after another, with the sea
+  /// held still.
+  Future<void> _storyCheck() async {
+    if (_storyBusy || !mounted || _leaving || !_game.isReady) return;
+    while (mounted && !_leaving && _game.hud.phase.value == GamePhase.playing) {
+      final beat = StoryService.pending();
+      if (beat == null) return;
+      _storyBusy = true;
+      _game.input.reset();
+      _game.pauseEngine();
+      await playBeat(context, beat);
+      _storyBusy = false;
+      if (!mounted || _leaving) return;
+      if (_game.hud.phase.value == GamePhase.playing) _game.resumeEngine();
+    }
   }
 
   /// The ship sailed through a cloud gate: carry on in the next ocean.
@@ -87,6 +131,7 @@ class _GameplayScreenState extends State<GameplayScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _game.hud.gateTravel.removeListener(_onGate);
+    _game.hud.missionTitle.removeListener(_onMissionChanged);
     _game.persist();
     _game.hud.dispose();
     super.dispose();
@@ -100,6 +145,7 @@ class _GameplayScreenState extends State<GameplayScreen>
   /// The pirate explains the battle controls the first time, with the
   /// fight paused.
   Future<void> _waitForBattle() async {
+    await _intro;
     if (!CoachTour.enabled || CoachTour.seen('battle')) return;
     for (var i = 0; i < 60 && !_game.isReady; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));

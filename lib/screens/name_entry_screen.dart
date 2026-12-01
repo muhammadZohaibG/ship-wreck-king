@@ -9,7 +9,9 @@ import '../art/pirate_mascot_painter.dart';
 import '../widgets/mascot_says.dart';
 import '../widgets/ui/game_background.dart';
 import '../widgets/ui/game_style.dart';
+import '../services/story_service.dart';
 import 'main_menu_screen.dart';
+import 'story_screen.dart';
 import 'tutorial_screen.dart';
 
 /// Asked once, on first launch: what the crew should call the player.
@@ -35,12 +37,17 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_valid) return;
     final s = Services.instance;
     s.profile.data.captainName = CaptainName.clean(_c.text);
     s.profile.commit();
     FocusScope.of(context).unfocus();
+    // The story begins as soon as the crew knows who the captain is.
+    if (StoryService.enabled && !StoryService.prologueSeen()) {
+      await playPrologue(context);
+      if (!mounted) return;
+    }
     // New players are asked whether they want the tutorial.
     if (s.profile.data.flags[kTutorialFlag] != true) {
       context.replaceGame(TutorialOfferScreen(next: widget.next));
