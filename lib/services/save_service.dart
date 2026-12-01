@@ -123,6 +123,7 @@ class SaveService {
       json['wreckLoot'] = <String, dynamic>{};
     }
     if (version < 6) _creditNewMissions(json, _addedInV6);
+    if (version < 7) _creditNewMissions(json, _addedInV7);
     json['version'] = PlayerSaveData.currentVersion;
     return json;
   }
@@ -178,6 +179,28 @@ class SaveService {
     'm45': 'm10',
     'm53': 'm10',
     'm44': 'm10',
+  };
+
+  /// Added in version 7: harder missions in every sea (long voyages, races
+  /// through mines, cargo runs, whale and chest hunts, kraken hunts). Each is
+  /// credited to a captain who is already past the mission that follows it.
+  static const Map<String, String> _addedInV7 = {
+    'm54': 'm4',
+    'm55': 'm5',
+    'm56': 'm7',
+    'm57': 'm8',
+    'm58': 'm44',
+    'm59': 'm20',
+    'm60': 'm36',
+    'm61': 'm47',
+    'm62': 'm42',
+    'm63': 'm23',
+    'm64': 'm38',
+    'm65': 'm26',
+    'm66': 'm35',
+    'm67': 'm50',
+    'm68': 'm51',
+    'm69': 'm31',
   };
 
   static void _creditNewMissions(

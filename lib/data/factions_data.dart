@@ -65,6 +65,12 @@ const Map<Faction, FactionDefinition> kFactions = {
     kind: FactionKind.boss,
     color: Color(0xFFD50000),
   ),
+  Faction.monster: FactionDefinition(
+    faction: Faction.monster,
+    name: 'Sea Monster',
+    kind: FactionKind.monster,
+    color: Color(0xFF7CFFB2),
+  ),
 };
 
 FactionDefinition factionDef(Faction f) => kFactions[f]!;

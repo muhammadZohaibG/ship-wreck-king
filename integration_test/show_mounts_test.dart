@@ -42,7 +42,9 @@ void main() {
         await t.pump(const Duration(milliseconds: 400));
       }
     }
-    debugPrint('CHECK: slots=${ship.totalCannons} pickerOpened=$ok empty=$slots');
+    debugPrint(
+      'CHECK: slots=${ship.totalCannons} pickerOpened=$ok empty=$slots',
+    );
     debugPrint('CHECK: DONE');
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

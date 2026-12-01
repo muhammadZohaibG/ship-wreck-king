@@ -3,7 +3,6 @@ import 'package:integration_test/integration_test.dart';
 import 'package:ship_wreck_king/main.dart' as app;
 import 'package:ship_wreck_king/screens/gameplay_screen.dart';
 import 'package:ship_wreck_king/screens/main_menu_screen.dart';
-import 'package:ship_wreck_king/screens/region_select_screen.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -27,9 +26,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byType(RegionSelectScreen), findsOneWidget);
-
-    await tester.tap(find.text('Set Sail!').first);
+    // There is no sea chart: Start Game sails straight into the sea.
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

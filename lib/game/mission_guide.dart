@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' show Icons, IconData;
 import 'package:flutter/painting.dart';
 
 import '../art/ship_25d_painter.dart';
+import '../data/ocean_graph.dart';
 import '../data/regions_data.dart';
 import '../services/localization.dart';
 import '../models/enemy_definition.dart';
@@ -160,10 +161,11 @@ class MissionGuide {
               final v = game.map.volcano;
               v == null
                   ? _sail('Explore the isles.')
-                  : _point(
+                  : _vague(
                       Offset(v.x, v.y),
-                      'The smoking volcano is',
+                      'The smoking volcano',
                       GuideKind.sail,
+                      radius: 1700,
                     );
             case LandmarkKind.whales:
               _whale() || _sail('No whales in sight. Explore the open water.');
@@ -199,7 +201,9 @@ class MissionGuide {
               : _point(
                   t,
                   game.sites.carrying
-                      ? 'The green drop ring is'
+                      ? (game.sites.checksLeft > 0
+                            ? 'The next orange buoy is'
+                            : 'The green drop ring is')
                       : 'The cargo crate is',
                   GuideKind.treasure,
                 );
@@ -250,18 +254,45 @@ class MissionGuide {
     return '$dir, $far';
   }
 
-  /// The goal is in another sea: nothing to point at here, so say how to
-  /// get there: the HUD shows a Sail button when the sea is open.
+  /// The goal is in another sea: the way there is through the cloud gates.
+  /// The arrow points at the gate that leads toward it, and the words say
+  /// which edge of the sea to sail to.
   void _elsewhere(String say) {
     kind = GuideKind.sail;
     target = null;
     final m = game.services.profile.missions.currentMission;
-    final open =
-        m == null ||
-        game.services.profile.progression.isRegionUnlocked(m.regionId);
-    _where = open
-        ? '$say Tap the gold Sail button under your mission card to go there.'
-        : '$say That sea is still locked: finish the earlier missions first.';
+    if (m == null) {
+      _where = say;
+      return;
+    }
+    final open = game.services.profile.progression.isRegionUnlocked(m.regionId);
+    if (!open) {
+      _where =
+          '$say That sea is still locked: finish the earlier missions first.';
+      return;
+    }
+    final next = nextOceanToward(
+      game.region.id,
+      m.regionId,
+      canEnter: game.services.profile.progression.isRegionUnlocked,
+    );
+    final gate = next == null ? null : game.map.gateTo(next);
+    if (gate == null) {
+      _where = '$say Sail through the cloud gates at the edges of the sea.';
+      return;
+    }
+    target = Offset(gate.x, gate.y);
+    final sea = L.t(regionById(m.regionId).name);
+    final via = next == m.regionId ? '' : ' and on toward $sea';
+    _where =
+        '$say Sail to the ${gate.side.label.toLowerCase()} edge of the sea, '
+        'where the cloud gate to ${L.t(regionById(next!).name)} opens$via. '
+        'The gate is ${_bearing(gate.x, gate.y)}.';
+    // A sealed gate says so.
+    if (!game.isGateOpen(gate)) {
+      _where =
+          '$say The ${gate.side.label.toLowerCase()} gate is still sealed.';
+    }
   }
 
   bool _harbor(String say) {
@@ -311,11 +342,61 @@ class MissionGuide {
       }
     }
     if (best == null) return false;
-    return _point(
+    return _vague(
       Offset(best.x, best.y),
-      'The nearest whale is',
+      'The nearest whale',
       GuideKind.sail,
+      radius: 1000,
     );
+  }
+
+  /// Hidden things are not pointed at exactly: the arrow shows the middle
+  /// of a wide search area that holds them, and the words give only a
+  /// compass direction. Once the ship is inside the area, it must look.
+  bool _vague(
+    Offset real,
+    String subject,
+    GuideKind k, {
+    double radius = 1100,
+  }) {
+    kind = k;
+    final seed =
+        (_missionId ?? '').hashCode ^
+        (real.dx / 600).floor() * 7919 ^
+        (real.dy / 600).floor() * 104729;
+    final r = math.Random(seed);
+    final ang = r.nextDouble() * math.pi * 2;
+    final off = radius * (0.3 + 0.5 * r.nextDouble());
+    final centre = real + Offset(math.cos(ang) * off, math.sin(ang) * off);
+    final p = game.player.motion;
+    final toReal = (real - Offset(p.x, p.y)).distance;
+    if (toReal < radius * 0.8) {
+      target = null;
+      _where =
+          '$subject is very close now, but well hidden. Look carefully all around you.';
+      return true;
+    }
+    target = centre;
+    final dir = _compass(centre.dx - p.x, centre.dy - p.y);
+    _where =
+        '$subject is hidden somewhere in the waters to the $dir. Search a wide area.';
+    return true;
+  }
+
+  /// Compass word for a direction on the chart (north is up the map).
+  static String _compass(double dx, double dy) {
+    const names = [
+      'east',
+      'south-east',
+      'south',
+      'south-west',
+      'west',
+      'north-west',
+      'north',
+      'north-east',
+    ];
+    final i = ((math.atan2(dy, dx) / (math.pi / 4)).round() % 8 + 8) % 8;
+    return names[i];
   }
 
   bool _treasure({bool rare = false, bool wrecks = false}) {
@@ -333,10 +414,20 @@ class MissionGuide {
       }
     }
     if (best == null) return false;
-    kind = GuideKind.treasure;
-    target = Offset(best.position.x, best.position.y);
-    _where = 'The nearest chest is ${_bearing(target!.dx, target!.dy)}.';
-    return true;
+    final at = Offset(best.position.x, best.position.y);
+    // Floating wreck loot is easy to see; chests are hidden.
+    if (wrecks) {
+      kind = GuideKind.treasure;
+      target = at;
+      _where = 'The nearest wreck is ${_bearing(at.dx, at.dy)}.';
+      return true;
+    }
+    return _vague(
+      at,
+      rare ? 'The rare chest' : 'The nearest chest',
+      GuideKind.treasure,
+      radius: rare ? 1500 : 1000,
+    );
   }
 
   /// The nearest enemy to hunt (of [type], near the harbour, or the boss).

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ship_wreck_king/app/app.dart';
 import 'package:ship_wreck_king/screens/main_menu_screen.dart';
-import 'package:ship_wreck_king/screens/region_select_screen.dart';
+import 'package:ship_wreck_king/screens/gameplay_screen.dart';
 import 'package:ship_wreck_king/screens/shop_screen.dart';
 import 'package:ship_wreck_king/services/localization.dart';
 
@@ -67,7 +67,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Start Game opens the sea chart; coin plus opens the shop', (
+  testWidgets('Start Game sails straight into the sea, with no sea chart', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 915) * 3;
@@ -78,8 +78,17 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Start Game'));
     await settle(tester);
-    expect(find.byType(RegionSelectScreen), findsOneWidget);
-    Navigator.of(tester.element(find.byType(RegionSelectScreen))).pop();
+    expect(find.byType(GameplayScreen), findsOneWidget);
+    expect(find.text('Sea Chart'), findsNothing);
+    expect(find.text('Set Sail!'), findsNothing);
+  });
+
+  testWidgets('the coin plus opens the shop', (tester) async {
+    tester.view.physicalSize = const Size(412, 915) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await setUpServices();
+    await tester.pumpWidget(const ShipWreckApp(home: MainMenuScreen()));
     await settle(tester);
     await tester.tap(find.byIcon(Icons.add));
     await settle(tester);

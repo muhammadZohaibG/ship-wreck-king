@@ -68,4 +68,34 @@ void main() {
       }
     }
   });
+
+  test('the route to any sea goes through neighbouring gates', () {
+    // Sealed seas are not stepping stones: with only the first five open
+    // the way from the bay to the reefs is east, through the coast.
+    const open = {
+      'beginners_bay',
+      'pirate_coast',
+      'stormy_waters',
+      'forbidden_islands',
+      'coral_reefs',
+    };
+    expect(
+      nextOceanToward('beginners_bay', 'coral_reefs', canEnter: open.contains),
+      'pirate_coast',
+    );
+    expect(nextOceanToward('pirate_coast', 'coral_reefs'), 'coral_reefs');
+    expect(nextOceanToward('beginners_bay', 'kings_ocean'), isNotNull);
+    expect(nextOceanToward('coral_reefs', 'coral_reefs'), isNull);
+    for (final a in kRegions) {
+      for (final b in kRegions) {
+        if (a.id == b.id) continue;
+        final step = nextOceanToward(a.id, b.id)!;
+        expect(
+          Compass.values.any((c) => oceanBeyond(a.id, c) == step),
+          isTrue,
+          reason: '${a.id} -> ${b.id}',
+        );
+      }
+    }
+  });
 }

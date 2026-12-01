@@ -69,3 +69,37 @@ String? oceanBeyond(String regionId, Compass side) {
   }
   return null;
 }
+
+/// The next ocean to sail into on the way from [from] to [to], going
+/// through the fewest gates; null if they are the same sea or not joined.
+/// Only seas for which [canEnter] is true are passed through (a sealed sea
+/// cannot be a stepping stone); every sea may be passed when it is null.
+String? nextOceanToward(
+  String from,
+  String to, {
+  bool Function(String id)? canEnter,
+}) {
+  if (from == to) return null;
+  final prev = <String, String>{};
+  final queue = [from];
+  final seen = {from};
+  while (queue.isNotEmpty) {
+    final at = queue.removeAt(0);
+    for (final side in Compass.values) {
+      final n = oceanBeyond(at, side);
+      if (n == null || !seen.add(n)) continue;
+      if (canEnter != null && !canEnter(n)) continue;
+      prev[n] = at;
+      if (n == to) {
+        // Walk back to the first step.
+        var step = n;
+        while (prev[step] != from) {
+          step = prev[step]!;
+        }
+        return step;
+      }
+      queue.add(n);
+    }
+  }
+  return null;
+}

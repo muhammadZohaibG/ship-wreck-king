@@ -7,7 +7,6 @@ import 'package:ship_wreck_king/screens/loading_screen.dart';
 import 'package:ship_wreck_king/screens/main_menu_screen.dart';
 import 'package:ship_wreck_king/screens/missions_screen.dart';
 import 'package:ship_wreck_king/screens/name_entry_screen.dart';
-import 'package:ship_wreck_king/screens/region_select_screen.dart';
 import 'package:ship_wreck_king/screens/settings_screen.dart';
 import 'package:ship_wreck_king/screens/ship_collection_screen.dart';
 import 'package:ship_wreck_king/screens/shop_screen.dart';
@@ -37,7 +36,6 @@ final screens = <String, Widget Function()>{
   'missions': () => const MissionsScreen(),
   'shop': () => const ShopScreen(),
   'settings': () => const SettingsScreen(),
-  'sea chart': () => const RegionSelectScreen(),
   'name entry': () => const NameEntryScreen(),
   'new player': () => const TutorialOfferScreen(),
   'battle': () => const GameplayScreen(regionId: 'beginners_bay'),

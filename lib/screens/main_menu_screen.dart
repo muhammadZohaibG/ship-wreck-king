@@ -20,7 +20,8 @@ import '../widgets/home/home_sea_background.dart';
 import '../widgets/ui/game_style.dart';
 import 'dockyard_screen.dart';
 import 'missions_screen.dart';
-import 'region_select_screen.dart';
+import 'gameplay_screen.dart';
+import '../data/regions_data.dart';
 import 'settings_screen.dart';
 import 'shop_screen.dart';
 import 'story_screen.dart';
@@ -129,6 +130,52 @@ class _MainMenuScreenState extends State<MainMenuScreen>
   Future<void> _open(Widget page) async {
     await context.pushGame(page);
     if (mounted) _menuAudio();
+  }
+
+  /// Sets sail in the sea the captain was last in. Other seas are reached
+  /// by sailing through the cloud gates at the edges of the sea, not by
+  /// choosing them from a list.
+  Future<void> _startGame() async {
+    final prog = _s.profile.progression;
+    var id = _s.profile.data.currentRegionId;
+    if (!isKnownRegion(id) || !prog.isRegionUnlocked(id)) {
+      id = kRegions.first.id;
+    }
+    final hp = prog.activeHealth, max = prog.activeStats.maxHealth;
+    if (hp < max * 0.5) {
+      // 1 = to the Dockyard, 2 = sail anyway.
+      final pick = await showDialog<int>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: const Color(0xFF0C2638),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0x8016C8E5)),
+          ),
+          content: const GameText(
+            'Your ship is badly damaged! Repair it at the Dockyard before you sail?',
+            size: 17,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, 2),
+              child: const GameText('Sail anyway', size: 16),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c, 1),
+              child: const GameText('Dockyard', size: 16, color: Palette.gold),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || pick == null) return;
+      if (pick == 1) {
+        await _open(const DockyardScreen());
+        return;
+      }
+    }
+    _s.profile.transact((p) => p.selectRegion(id));
+    await _open(GameplayScreen(regionId: id));
   }
 
   Future<void> _exit() async {
@@ -355,7 +402,7 @@ class _MainMenuScreenState extends State<MainMenuScreen>
           label: 'Start Game',
           onTap: () {
             _s.click();
-            _open(const RegionSelectScreen());
+            _startGame();
           },
         ),
         const SizedBox(height: 14),

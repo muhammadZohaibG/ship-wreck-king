@@ -328,29 +328,31 @@ const EnemyDefinition kBossMagma = EnemyDefinition(
   ),
 );
 
-/// A sea serpent: not a ship at all, but it is fought like one. Its hull
-/// is only the size of its body for hits; [SeaMonster] draws the beast.
+/// The kraken: a huge sea monster that lives in a lair and attacks every
+/// ship that sails in, with its tentacles rather than cannons. It is not a
+/// ship, but it is fought like one: [SeaMonster] draws the beast and
+/// swings its tentacles. Its hull is the size of its body for hits.
 const EnemyDefinition kSeaSerpent = EnemyDefinition(
   id: 'sea_serpent',
   type: EnemyType.monster,
-  name: 'Sea Serpent',
-  health: 520,
-  speed: 100,
-  acceleration: 70,
-  turnRate: 1.5,
-  armor: 8,
-  damage: 15,
-  reloadSeconds: 1.5,
-  projectileSpeed: 340,
-  range: 320,
-  detectionRadius: 850,
-  coinReward: 260,
-  xpReward: 140,
+  name: 'Kraken',
+  health: 2600,
+  speed: 88,
+  acceleration: 60,
+  turnRate: 1.3,
+  armor: 30,
+  damage: 22,
+  reloadSeconds: 2.6,
+  projectileSpeed: 0,
+  range: 0,
+  detectionRadius: 900,
+  coinReward: 700,
+  xpReward: 380,
   gunLayout: GunLayout.swivel,
-  shots: 2,
+  shots: 0,
   style: ShipStyle(
-    length: 120,
-    beam: 56,
+    length: 250,
+    beam: 150,
     hull: Color(0xFF1F6B5C),
     hullDark: Color(0xFF0C3A33),
     deck: Color(0xFF2E8F7A),

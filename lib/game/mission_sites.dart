@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../data/enemies_data.dart';
+import '../services/audio_manager.dart';
 import '../models/enemy_definition.dart';
 import '../models/faction.dart';
 import '../models/mission_definition.dart';
@@ -185,6 +186,18 @@ class MissionSites {
   bool carrying = false;
 
   Offset? _depot, _drop;
+
+  /// Buoys the cargo ship must round, in order, before the drop: the way
+  /// is a long, winding run, not a straight line.
+  final List<Offset> _checks = [];
+  final List<SiteMarker> _checkRings = [];
+  int _checkIdx = 0;
+
+  /// The cargo's condition: every hit the ship takes damages it, and at
+  /// zero it is lost.
+  double integrity = 100;
+  double _lastHp = 0;
+  double _warnedAt = 100;
   final List<Whirlpool> _pools = [];
   final List<EnemyShip> _ambushers = [];
   final List<EnemyShip> _pack = [];
@@ -202,11 +215,20 @@ class MissionSites {
 
   /// The place the player should head for in a cargo mission: the crate
   /// first, then the drop ring.
-  Offset? get cargoTarget => carrying ? _drop : _depot;
+  Offset? get cargoTarget => carrying
+      ? (_checkIdx < _checks.length ? _checks[_checkIdx] : _drop)
+      : _depot;
 
   /// The crate and the drop ring, for the radar.
   Offset? get depotPoint => carrying ? null : _depot;
   Offset? get dropPoint => _drop;
+
+  /// The buoy to round next, while carrying cargo.
+  Offset? get checkpointPoint =>
+      carrying && _checkIdx < _checks.length ? _checks[_checkIdx] : null;
+
+  /// Buoys still to round.
+  int get checksLeft => carrying ? _checks.length - _checkIdx : 0;
 
   MissionDefinition? get _mission =>
       game.services.profile.missions.currentMission;
@@ -318,25 +340,72 @@ class MissionSites {
     if (!carrying) {
       if (_dist(p.x, p.y, _depot!.dx, _depot!.dy) < CargoCrate.reach) {
         carrying = true;
+        integrity = 100;
+        _warnedAt = 100;
+        _lastHp = game.player.health.current;
+        _checkIdx = 0;
         _crate?.removeFromParent();
         _crate = null;
-        _ambushTimer = 12;
+        _ambushTimer = 7;
         game.hud.banner.value = BannerInfo(
-          'Cargo loaded! Pirates will try to stop you. Reach the green ring.',
+          'Cargo loaded! The ship is heavy and pirates will hunt you. Round every buoy, then reach the green ring.',
           danger: true,
         );
       }
       return;
     }
+    _wearCargo();
+    if (!carrying) return;
     _ambushTimer -= dt;
     if (_ambushTimer <= 0) {
-      _ambushTimer = 26;
+      _ambushTimer = 13;
       _ambush();
+    }
+    // The buoys come first, in order.
+    if (_checkIdx < _checks.length) {
+      final c = _checks[_checkIdx];
+      if (_dist(p.x, p.y, c.dx, c.dy) < SiteMarker.radius) {
+        _checkRings[_checkIdx].removeFromParent();
+        _checkIdx++;
+        game.audio.playSfx(Sfx.treasureOpen);
+        game.hud.banner.value = BannerInfo(
+          _checkIdx < _checks.length
+              ? 'Buoy rounded! One more to go.'
+              : 'Last buoy rounded! Now make for the green ring.',
+        );
+      }
+      return;
     }
     if (_dist(p.x, p.y, _drop!.dx, _drop!.dy) < SiteMarker.radius) {
       game.hud.banner.value = BannerInfo('Cargo delivered! Well sailed.');
       _clear(keepMission: true);
       game.onCargoDelivered();
+    }
+  }
+
+  /// Every hit the cargo ship takes damages the cargo too.
+  void _wearCargo() {
+    final hp = game.player.health.current;
+    if (hp < _lastHp) {
+      integrity -= (_lastHp - hp) / game.player.health.max * 150;
+    }
+    _lastHp = hp;
+    if (integrity <= 0) {
+      game.hud.banner.value = BannerInfo(
+        'The cargo is wrecked! A new crate will be set out.',
+        danger: true,
+      );
+      carrying = false;
+      _clear(keepMission: true);
+      _wait = 4;
+      return;
+    }
+    if (integrity <= _warnedAt - 25) {
+      _warnedAt = integrity;
+      game.hud.banner.value = BannerInfo(
+        'Cargo at ${integrity.round()}%! Keep the pirates off your hull!',
+        danger: true,
+      );
     }
   }
 
@@ -371,6 +440,24 @@ class MissionSites {
         (far.x + 200, far.y);
     _depot = Offset(depot.$1, depot.$2);
     _drop = Offset(drop.$1, drop.$2);
+    // Two buoys swing the course out wide to either side, so the run is
+    // long and winding and passes through the gangs' waters.
+    final dx = drop.$1 - depot.$1, dy = drop.$2 - depot.$2;
+    final len = math.max(1.0, math.sqrt(dx * dx + dy * dy));
+    final nx = -dy / len, ny = dx / len;
+    final side = _rnd.nextBool() ? 1.0 : -1.0;
+    for (final (t, w) in [(0.33, 0.28 * side), (0.68, -0.28 * side)]) {
+      final bx = depot.$1 + dx * t + nx * len * w;
+      final by = depot.$2 + dy * t + ny * len * w;
+      final at =
+          map.randomOpenPoint(_rnd, bx, by, 0, 350, pad: 120, tries: 60) ??
+          (bx, by);
+      _checks.add(Offset(at.$1, at.$2));
+    }
+    for (final c in _checks) {
+      _checkRings.add(SiteMarker(c.dx, c.dy, const Color(0xFFFFB74D)));
+    }
+    game.sea.addAll(_checkRings);
     _crate = CargoCrate(depot.$1, depot.$2);
     _dropRing = SiteMarker(
       drop.$1,
@@ -385,14 +472,31 @@ class MissionSites {
     );
   }
 
-  /// A pirate or two come out of the sea ahead, hunting the cargo ship.
+  /// The pirate type that hunts the cargo ship: tougher in deeper seas.
+  EnemyType get _hunterType {
+    final r = game.region.index;
+    final roll = _rnd.nextDouble();
+    if (r >= 5) return roll < 0.6 ? EnemyType.elite : EnemyType.heavy;
+    if (r >= 3) return roll < 0.5 ? EnemyType.heavy : EnemyType.raider;
+    return roll < 0.35 ? EnemyType.heavy : EnemyType.raider;
+  }
+
+  /// Pirates come out of the sea ahead and behind, hunting the cargo ship,
+  /// wave after wave.
   void _ambush() {
     _ambushers.removeWhere((e) => !e.alive || e.isRemoved);
-    if (_ambushers.length >= 3 || _drop == null) return;
+    if (_ambushers.length >= 5 || _drop == null) return;
     final p = game.player.motion;
-    final toward = math.atan2(_drop!.dy - p.y, _drop!.dx - p.x);
-    for (var k = 0; k < 2; k++) {
-      final a = toward + (_rnd.nextDouble() - 0.5) * 1.0;
+    final toward = math.atan2(
+      (cargoTarget ?? _drop!).dy - p.y,
+      (cargoTarget ?? _drop!).dx - p.x,
+    );
+    final wave = 2 + (game.region.index >= 3 ? 1 : 0);
+    for (var k = 0; k < wave; k++) {
+      // Two from ahead, the rest closing in from behind.
+      final a = k < 2
+          ? toward + (_rnd.nextDouble() - 0.5) * 1.0
+          : toward + math.pi + (_rnd.nextDouble() - 0.5) * 0.8;
       final at = game.map.randomOpenPoint(
         _rnd,
         p.x + math.cos(a) * 800,
@@ -402,13 +506,14 @@ class MissionSites {
         pad: 80,
       );
       if (at == null) continue;
-      final ship = game.spawner.spawnAmbush(at.$1, at.$2);
+      final ship = game.spawner.spawnAmbush(at.$1, at.$2, type: _hunterType);
       if (ship != null) {
+        ship.aggroTime = 60;
         _ambushers.add(ship);
         ambushesSent++;
       }
     }
-    game.hud.banner.value = BannerInfo('Pirates ahead!', danger: true);
+    game.hud.banner.value = BannerInfo('Pirates closing in!', danger: true);
   }
 
   // ------------------------------------------------------------- hazards
@@ -424,34 +529,48 @@ class MissionSites {
         Offset(sx + (ex - sx) * t + nx * side, sy + (ey - sy) * t + ny * side);
 
     if (game.weather.stormsEnabled) {
-      final s = at(0.36, 200);
-      game.weather.addStorm(s.dx, s.dy, 950);
+      final s1 = at(0.36, 200);
+      game.weather.addStorm(s1.dx, s1.dy, 950);
+      final s2 = at(0.72, -220);
+      game.weather.addStorm(s2.dx, s2.dy, 850);
     }
-    final w = at(0.62, -240);
-    final spot = game.map.randomOpenPoint(_rnd, w.dx, w.dy, 0, 300, pad: 200);
-    if (spot != null) {
-      final pool = game.addWhirlpool(spot.$1, spot.$2, radius: 140);
-      _pools.add(pool);
+    for (final (t, side) in const [(0.62, -240.0), (0.28, 260.0)]) {
+      final w = at(t, side);
+      final spot = game.map.randomOpenPoint(_rnd, w.dx, w.dy, 0, 300, pad: 200);
+      if (spot != null) {
+        final pool = game.addWhirlpool(spot.$1, spot.$2, radius: 150);
+        _pools.add(pool);
+      }
     }
-    // A pack of raiders lying in wait around the middle of the way.
-    final mid = at(0.5, 0);
-    for (var k = 0; k < 3; k++) {
-      final spotK = game.map.randomOpenPoint(
-        _rnd,
-        mid.dx,
-        mid.dy,
-        0,
-        380,
-        pad: 90,
-      );
-      if (spotK == null) continue;
-      final ship = game.spawner.spawnAmbush(
-        spotK.$1,
-        spotK.$2,
-        type: game.region.index >= 3 ? EnemyType.elite : EnemyType.raider,
-      );
-      if (ship != null) _pack.add(ship);
+    // Packs of raiders lying in wait around the middle of the way and at
+    // the drop itself.
+    EnemyType guard() => game.region.index >= 3
+        ? EnemyType.elite
+        : game.region.index >= 1
+        ? EnemyType.heavy
+        : EnemyType.raider;
+    void pack(Offset centre, int n, double spread) {
+      for (var k = 0; k < n; k++) {
+        final spotK = game.map.randomOpenPoint(
+          _rnd,
+          centre.dx,
+          centre.dy,
+          0,
+          spread,
+          pad: 90,
+        );
+        if (spotK == null) continue;
+        final ship = game.spawner.spawnAmbush(
+          spotK.$1,
+          spotK.$2,
+          type: k.isEven ? guard() : EnemyType.raider,
+        );
+        if (ship != null) _pack.add(ship);
+      }
     }
+
+    pack(at(0.5, 0), 5, 420);
+    pack(Offset(ex, ey), 3, 450);
   }
 
   void _clear({bool keepMission = false}) {
@@ -469,6 +588,12 @@ class MissionSites {
     _pools.clear();
     _ambushers.clear();
     _pack.clear();
+    for (final r in _checkRings) {
+      r.removeFromParent();
+    }
+    _checkRings.clear();
+    _checks.clear();
+    _checkIdx = 0;
     carrying = false;
     _depot = null;
     _drop = null;

@@ -44,6 +44,21 @@ class Territory {
   }
 }
 
+/// The waters a sea monster guards. It stays inside them and attacks every
+/// ship that comes in.
+class Lair {
+  const Lair(this.x, this.y, this.radius);
+
+  final double x;
+  final double y;
+  final double radius;
+
+  bool contains(double px, double py, [double scale = 1]) {
+    final dx = px - x, dy = py - y, r = radius * scale;
+    return dx * dx + dy * dy <= r * r;
+  }
+}
+
 /// A place to dock: the home port or one of the outposts further out.
 class Harbor {
   const Harbor(this.x, this.y, {this.home = false});
@@ -115,6 +130,7 @@ class WorldMap {
     this.outposts = const [],
     this.volcano,
     this.gates = const [],
+    this.lairs = const [],
   });
 
   final double size;
@@ -131,6 +147,17 @@ class WorldMap {
 
   /// Cloud gates to the neighbouring oceans.
   final List<SeaGate> gates;
+
+  /// Lairs of sea monsters, in the deeper seas.
+  final List<Lair> lairs;
+
+  /// The lair whose waters contain (x, y), if any.
+  Lair? lairAt(double x, double y, [double scale = 1]) {
+    for (final l in lairs) {
+      if (l.contains(x, y, scale)) return l;
+    }
+    return null;
+  }
 
   /// The gate on [side], if the sea has one.
   SeaGate? gateOn(Compass side) {
@@ -297,6 +324,48 @@ class WorldMap {
       }
       return false;
     });
+    // Monster lairs in the deep: far from every harbour and gate, with open
+    // water at the heart. A separate random stream keeps the islands as
+    // they were.
+    final lairs = <Lair>[];
+    final lairCount = switch (region.index) {
+      3 => 1,
+      4 || 5 => 2,
+      6 || 7 => 3,
+      _ => 0,
+    };
+    final lr = math.Random(region.seed * 31 + 5);
+    const lairRadius = 640.0;
+    for (var tries = 0; lairs.length < lairCount && tries < 600; tries++) {
+      final a = lr.nextDouble() * math.pi * 2;
+      final d = size * (0.2 + 0.22 * lr.nextDouble());
+      final x = px + math.cos(a) * d, y = py + math.sin(a) * d;
+      if (x < 1200 || y < 1200 || x > size - 1200 || y > size - 1200) continue;
+      var ok = true;
+      for (final h in [Harbor(px, py), ...outposts]) {
+        if (math.sqrt((h.x - x) * (h.x - x) + (h.y - y) * (h.y - y)) <
+            lairRadius + 900) {
+          ok = false;
+        }
+      }
+      for (final l in lairs) {
+        if (math.sqrt((l.x - x) * (l.x - x) + (l.y - y) * (l.y - y)) <
+            lairRadius * 2 + 700) {
+          ok = false;
+        }
+      }
+      for (final g in gates) {
+        final (along, depth) = g.frame(x, y, size);
+        if (along.abs() < 1700 && depth < 2200) ok = false;
+      }
+      for (final o in obstacles) {
+        if (math.sqrt((o.x - x) * (o.x - x) + (o.y - y) * (o.y - y)) <
+            o.artRadius + 330) {
+          ok = false;
+        }
+      }
+      if (ok) lairs.add(Lair(x, y, lairRadius));
+    }
     // Gang waters on opposite sides of the port, well out from home, and
     // the dreadnought's lair out near the edge: the further a captain sails
     // from the harbour, the bigger the ships. Big seas get an outpost of
@@ -329,6 +398,7 @@ class WorldMap {
       outposts: outposts,
       volcano: volcano,
       gates: gates,
+      lairs: lairs,
     );
   }
 

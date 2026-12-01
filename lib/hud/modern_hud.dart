@@ -618,6 +618,7 @@ class MiniMap extends StatefulWidget {
     this.size = 112,
     this.blips = const [],
     this.islands = const [],
+    this.zones = const [],
     this.heading = 0,
   });
 
@@ -626,6 +627,9 @@ class MiniMap extends StatefulWidget {
 
   /// Nearby islands: centre (1.0 = radar edge) and radius, same scale.
   final List<(Offset, double)> islands;
+
+  /// Dangerous waters (monster lairs): centre and radius, same scale.
+  final List<(Offset, double)> zones;
 
   /// Player heading in radians (0 = north/up, clockwise).
   final double heading;
@@ -697,6 +701,7 @@ class _MiniMapState extends State<MiniMap> with SingleTickerProviderStateMixin {
                         sweep: _sweep.value * math.pi * 2,
                         blips: widget.blips,
                         islands: widget.islands,
+                        zones: widget.zones,
                         heading: widget.heading,
                       ),
                     ),
@@ -739,12 +744,14 @@ class _MiniMapPainter extends CustomPainter {
     required this.sweep,
     required this.blips,
     required this.islands,
+    required this.zones,
     required this.heading,
   });
 
   final double sweep;
   final List<MapBlip> blips;
   final List<(Offset, double)> islands;
+  final List<(Offset, double)> zones;
   final double heading;
 
   @override
@@ -770,6 +777,21 @@ class _MiniMapPainter extends CustomPainter {
     canvas.drawCircle(c, r * 0.66, grid);
     canvas.drawLine(Offset(c.dx, 0), Offset(c.dx, size.height), grid);
     canvas.drawLine(Offset(0, c.dy), Offset(size.width, c.dy), grid);
+
+    // Monster lairs: a red patch of danger.
+    for (final (o, zr) in zones) {
+      final p = c + o * (r * 0.86);
+      final rr = zr * r * 0.86;
+      canvas.drawCircle(p, rr, Paint()..color = const Color(0x33E53935));
+      canvas.drawCircle(
+        p,
+        rr,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = const Color(0xAAFF5252),
+      );
+    }
 
     // Islands: a ring of sand round a green middle.
     final sand = Paint()..color = const Color(0xCCE3C98E);

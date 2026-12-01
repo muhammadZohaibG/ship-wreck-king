@@ -20,7 +20,9 @@ void main() {
       const MaterialApp(home: GameplayScreen(regionId: 'beginners_bay')),
     );
     var g = t
-        .widget<GameWidget<ShipWreckGame>>(find.byType(GameWidget<ShipWreckGame>))
+        .widget<GameWidget<ShipWreckGame>>(
+          find.byType(GameWidget<ShipWreckGame>),
+        )
         .game!;
     for (var i = 0; i < 1200 && !g.isReady; i++) {
       await t.pump(const Duration(milliseconds: 50));
@@ -38,7 +40,9 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
     }
     g = t
-        .widget<GameWidget<ShipWreckGame>>(find.byType(GameWidget<ShipWreckGame>))
+        .widget<GameWidget<ShipWreckGame>>(
+          find.byType(GameWidget<ShipWreckGame>),
+        )
         .game!;
     for (var i = 0; i < 1200 && !g.isReady; i++) {
       await t.pump(const Duration(milliseconds: 50));

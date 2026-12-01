@@ -24,10 +24,13 @@ enum Faction {
 
   /// Mission bosses.
   boss,
+
+  /// Sea monsters: they guard a lair and attack every ship that enters it.
+  monster,
 }
 
 /// How ships of a faction sail.
-enum FactionKind { ally, gang, loner, titan, boss }
+enum FactionKind { ally, gang, loner, titan, boss, monster }
 
 class FactionDefinition {
   const FactionDefinition({

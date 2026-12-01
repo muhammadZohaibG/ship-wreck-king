@@ -585,6 +585,118 @@ const Map<String, String> kUrduStrings = {
       'مال کا صندوق لادو، پھر اسے سبز حلقے تک لے جاؤ۔',
   'Pirates ahead!': 'آگے قزاق ہیں!',
   'Allied Admiral': 'دوست ایڈمرل',
+  'Destroy four enemy scout ships.': 'چار دشمن جاسوس کشتیاں تباہ کرو۔',
+  'Long Voyage': 'لمبا سفر',
+  'Sail a long way around the bay without stopping.':
+      'بغیر رکے خلیج کے گرد لمبا سفر کرو۔',
+  'Keep sailing in wide circles around the bay. Whirlpools open up suddenly and drag in any ship. If the radar shows a purple ring, steer away from it.': 'خلیج میں بڑے بڑے چکر لگاتے رہو۔ بھنور اچانک کھل جاتے ہیں اور کسی بھی جہاز کو کھینچ لیتے ہیں۔ اگر ریڈار پر جامنی دائرہ نظر آئے تو اس سے دور ہٹ جاؤ۔',
+  'Raider Patrol': 'لٹیروں کی گشت',
+  'Sink three pirate raiders.': 'تین قزاق لٹیرے جہاز ڈبو دو۔',
+  'Raiders are faster than scouts and hit harder. Keep moving and fire every cannon that faces them.': 'لٹیرے جاسوسوں سے تیز ہوتے ہیں اور زیادہ زور سے مارتے ہیں۔ حرکت میں رہو اور ان کی طرف رخ کرنے والی ہر توپ سے فائر کرو۔',
+  'Destroy eight enemy ships of any type.':
+      'کسی بھی قسم کے آٹھ دشمن جہاز تباہ کرو۔',
+  'Coast Treasure': 'ساحل کا خزانہ',
+  'Find three treasure chests along the Pirate Coast.':
+      'قزاقوں کے ساحل پر تین خزانے کے صندوق تلاش کرو۔',
+  'Chests only show on the radar when you are close. Search the shores and coves, and sail slowly near the islands.': 'صندوق ریڈار پر صرف اس وقت نظر آتے ہیں جب تم ان کے قریب ہو۔ ساحلوں اور کھاڑیوں میں تلاش کرو اور جزیروں کے پاس آہستہ چلو۔',
+  'Send three heavy warships to the bottom of the sea.':
+      'تین بھاری جنگی جہاز سمندر کی تہہ میں بھیج دو۔',
+  'Stronger Guns': 'مضبوط توپیں',
+  'Upgrade your cannons three times at the Dockyard.':
+      'ڈاک یارڈ میں اپنی توپوں کو تین بار اپ گریڈ کرو۔',
+  'Sail to a harbour and open the Dockyard. Cannon damage, reload and range upgrades all count.': 'کسی بندرگاہ پر جا کر ڈاک یارڈ کھولو۔ توپ کی طاقت، ری لوڈ اور رینج کی تمام اپ گریڈز گنی جاتی ہیں۔',
+  'Destroy seven raiders attacking near your harbor.':
+      'اپنی بندرگاہ کے قریب حملہ کرنے والے سات لٹیرے تباہ کرو۔',
+  'Storm Dash': 'طوفان کی دوڑ',
+  'Beat the allied racer to the flag through the storm.':
+      'طوفان کے بیچ سے گزر کر اتحادی ریسر سے پہلے جھنڈے تک پہنچو۔',
+  'Sea mines float on the course and whirlpools open without warning. Steer round them and do not stop for pirates.': 'راستے میں سمندری بارودی سرنگیں تیرتی ہیں اور بھنور بغیر بتائے کھل جاتے ہیں۔ ان سے بچ کر نکلو اور قزاقوں کے لیے مت رکو۔',
+  'Sink fourteen enemy ships on the Pirate Coast.':
+      'قزاقوں کے ساحل پر چودہ دشمن جہاز ڈبو دو۔',
+  'Storm Supplies': 'طوفان میں رسد',
+  'Carry supplies through the storm to another outpost.':
+      'طوفان سے گزر کر رسد دوسری چوکی تک پہنچاؤ۔',
+  'Load the crate at your harbour, round both orange buoys, then reach the green ring. The cargo makes your ship slow and every hit damages it, so keep pirates off your hull.': 'اپنی بندرگاہ سے صندوق لادو، دونوں نارنجی بوئے کا چکر لگاؤ، پھر سبز حلقے تک پہنچو۔ مال کی وجہ سے جہاز سست ہو جاتا ہے اور ہر ضرب سے مال کو نقصان پہنچتا ہے، اس لیے قزاقوں کو اپنے جہاز سے دور رکھو۔',
+  'Find four treasures hidden in the Forbidden Islands.':
+      'ممنوعہ جزیروں میں چھپے چار خزانے تلاش کرو۔',
+  'Song of the Isles': 'جزیروں کا گیت',
+  'Spot three whales around the Forbidden Islands.':
+      'ممنوعہ جزیروں کے گرد تین وہیل مچھلیاں دیکھو۔',
+  'Whales stay at the surface for only a few seconds. Sail slowly through open water and watch for spouts. You must be close to spot one.': 'وہیل صرف چند سیکنڈ کے لیے سطح پر رہتی ہے۔ کھلے پانی میں آہستہ چلو اور پانی کے فواروں پر نظر رکھو۔ دیکھنے کے لیے تمہیں اس کے قریب ہونا ہوگا۔',
+  'Sink nine enemy ships around the Forbidden Islands.':
+      'ممنوعہ جزیروں کے گرد نو دشمن جہاز ڈبو دو۔',
+  'Wreck Diver': 'ملبے کا غوطہ خور',
+  'Loot five wrecks around the Forbidden Islands.':
+      'ممنوعہ جزیروں کے گرد پانچ ملبے لوٹو۔',
+  'Sunk ships leave treasure floating in the water. Sink ships, then sail over their wrecks before the treasure sinks.': 'ڈوبے ہوئے جہاز پانی میں خزانہ چھوڑ جاتے ہیں۔ جہاز ڈبوؤ، پھر خزانے کے ڈوبنے سے پہلے اس کے اوپر سے گزرو۔',
+  'Find five treasures among the Coral Reefs.':
+      'مرجانی چٹانوں میں پانچ خزانے تلاش کرو۔',
+  'Reef Race': 'چٹانوں کی دوڑ',
+  'Race the Harbour Racer through the mined reefs.':
+      'بارودی سرنگوں والی چٹانوں سے گزر کر بندرگاہ کے ریسر سے دوڑ لگاؤ۔',
+  'The course is full of mines. A mine hurts your hull and slows you down. Steer round them and beat the racer to the flag.': 'راستہ بارودی سرنگوں سے بھرا ہے۔ سرنگ جہاز کو نقصان پہنچاتی اور سست کرتی ہے۔ ان سے بچ کر ریسر سے پہلے جھنڈے تک پہنچو۔',
+  'Sink twelve enemy ships in the Coral Reefs.':
+      'مرجانی چٹانوں میں بارہ دشمن جہاز ڈبو دو۔',
+  'Slay the kraken that guards its lair in the Coral Reefs.':
+      'مرجانی چٹانوں میں اپنے ٹھکانے کی حفاظت کرنے والے کریکن کو مار ڈالو۔',
+  'The kraken lives in a dark red ring on the radar and attacks every ship inside it with its tentacles. When a red circle appears on the water, sail out of it before the tentacle comes down. Keep moving, circle it and fire every cannon that faces it.': 'کریکن ریڈار پر گہرے سرخ دائرے میں رہتا ہے اور اس کے اندر ہر جہاز پر اپنی لمبی بازوؤں سے حملہ کرتا ہے۔ جب پانی پر سرخ دائرہ نظر آئے تو بازو گرنے سے پہلے اس سے نکل جاؤ۔ حرکت میں رہو، اس کے گرد چکر لگاؤ اور اس کی طرف رخ کرنے والی ہر توپ سے فائر کرو۔',
+  'Double Trouble': 'دوہری مصیبت',
+  'Slay two krakens in the Coral Reefs.':
+      'مرجانی چٹانوں میں دو کریکن مار ڈالو۔',
+  'Each kraken guards its own lair, and a slain kraken returns after a while. Dodge the red circles and fire every cannon that faces it.': 'ہر کریکن اپنے ٹھکانے کی حفاظت کرتا ہے، اور مارا گیا کریکن کچھ دیر بعد لوٹ آتا ہے۔ سرخ دائروں سے بچو اور اس کی طرف رخ کرنے والی ہر توپ سے فائر کرو۔',
+  'Sink six heavy warships in Smuggler\'s Strait.':
+      'اسمگلروں کی آبنائے میں چھ بھاری جنگی جہاز ڈبو دو۔',
+  'Smuggler\'s Cargo': 'سمگلروں کا مال',
+  'Carry smuggled cargo across Smuggler\'s Strait to another outpost.':
+      'اسمگلروں کی آبنائے سے گزر کر اسمگل شدہ مال دوسری چوکی تک پہنچاؤ۔',
+  'Load the crate at your harbour, round both orange buoys, then reach the green ring. Pirates hunt the cargo ship in waves, and every hit damages the cargo.': 'اپنی بندرگاہ سے صندوق لادو، دونوں نارنجی بوئے کا چکر لگاؤ، پھر سبز حلقے تک پہنچو۔ قزاق لہر در لہر مال بردار جہاز کا شکار کرتے ہیں اور ہر ضرب سے مال کو نقصان پہنچتا ہے۔',
+  'Destroy nine raiders attacking your harbor in the strait.':
+      'آبنائے میں اپنی بندرگاہ پر حملہ کرنے والے نو لٹیرے تباہ کرو۔',
+  'Break the Blockade': 'ناکہ بندی توڑو',
+  'Sink ten enemy ships in Smuggler\'s Strait.':
+      'اسمگلروں کی آبنائے میں دس دشمن جہاز ڈبو دو۔',
+  'Warships guard every channel. Fight them one at a time and repair at a harbour between fights.': 'جنگی جہاز ہر راستے کی حفاظت کرتے ہیں۔ ایک وقت میں ایک سے لڑو اور لڑائیوں کے بیچ بندرگاہ پر مرمت کرو۔',
+  'Collect four chests hidden in Smuggler\'s Strait.':
+      'اسمگلروں کی آبنائے میں چھپے چار صندوق جمع کرو۔',
+  'Ash Race': 'راکھ کی دوڑ',
+  'Race the Harbour Racer across the Volcano Isles.':
+      'آتش فشاں جزائر کے پار بندرگاہ کے ریسر سے دوڑ لگاؤ۔',
+  'The ash-black course is full of mines and whirlpools. Steer round them and keep your sails full.': 'راکھ جیسا کالا راستہ بارودی سرنگوں اور بھنوروں سے بھرا ہے۔ ان سے بچو اور بادبان بھرے رکھو۔',
+  'Ember Chest': 'انگاروں کا صندوق',
+  'Find the rare golden chest hidden in the Volcano Isles.':
+      'آتش فشاں جزائر میں چھپا نایاب سنہری صندوق تلاش کرو۔',
+  'The rare chest lies far from the harbour. The mission arrow only shows a wide search area, and the radar shows the chest only when you are almost on top of it.': 'نایاب صندوق بندرگاہ سے بہت دور پڑا ہے۔ مشن کا تیر صرف تلاش کا ایک وسیع علاقہ دکھاتا ہے، اور ریڈار صندوق تب دکھاتا ہے جب تم تقریباً اس کے اوپر ہو۔',
+  'Sink sixteen enemy ships to open the way to King\'s Ocean.':
+      'بادشاہ کے سمندر کا راستہ کھولنے کے لیے سولہ دشمن جہاز ڈبو دو۔',
+  'Slay three krakens in their lairs in the Volcano Isles.':
+      'آتش فشاں جزائر میں تین کریکن ان کے ٹھکانوں میں مار ڈالو۔',
+  'Each kraken guards its own lair, marked in red on the radar. Fight them one at a time. Dodge the red circles, sail out when it lashes all round, and repair at a harbour between fights.': 'ہر کریکن اپنے ٹھکانے کی حفاظت کرتا ہے جو ریڈار پر سرخ نشان سے دکھتا ہے۔ ایک وقت میں ایک سے لڑو۔ سرخ دائروں سے بچو، جب وہ چاروں طرف مارے تو باہر نکل جاؤ، اور لڑائیوں کے بیچ بندرگاہ پر مرمت کرو۔',
+  'Sink fourteen enemy ships in King\'s Ocean.':
+      'بادشاہ کے سمندر میں چودہ دشمن جہاز ڈبو دو۔',
+  'King\'s Hunt': 'بادشاہ کا شکار',
+  'Defeat five elite pirates in King\'s Ocean.':
+      'بادشاہ کے سمندر میں پانچ منتخب قزاق ہرا دو۔',
+  'Elite pirates are tough and hit hard. Fight them one at a time and repair at a harbour between fights.': 'منتخب قزاق سخت جان ہوتے ہیں اور زور سے مارتے ہیں۔ ایک وقت میں ایک سے لڑو اور لڑائیوں کے بیچ بندرگاہ پر مرمت کرو۔',
+  'The Great Kraken': 'عظیم کریکن',
+  'Slay two krakens in King\'s Ocean.':
+      'بادشاہ کے سمندر میں دو کریکن مار ڈالو۔',
+  'The deepest lairs hold the biggest krakens. Dodge the red circles, sail out when it lashes all round, and fire every cannon that faces it.': 'گہرے ترین ٹھکانوں میں سب سے بڑے کریکن رہتے ہیں۔ سرخ دائروں سے بچو، جب وہ چاروں طرف مارے تو باہر نکل جاؤ، اور اس کی طرف رخ کرنے والی ہر توپ سے فائر کرو۔',
+  'Cargo loaded! The ship is heavy and pirates will hunt you. Round every buoy, then reach the green ring.': 'مال لد گیا! جہاز بھاری ہے اور قزاق تمہارا شکار کریں گے۔ ہر بوئے کا چکر لگاؤ، پھر سبز حلقے تک پہنچو۔',
+  'Buoy rounded! One more to go.': 'بوئے کا چکر پورا! ایک اور باقی ہے۔',
+  'Last buoy rounded! Now make for the green ring.':
+      'آخری بوئے کا چکر پورا! اب سبز حلقے کی طرف چلو۔',
+  'The cargo is wrecked! A new crate will be set out.':
+      'مال تباہ ہو گیا! نیا صندوق رکھا جائے گا۔',
+  'Pirates closing in!': 'قزاق قریب آ رہے ہیں!',
+  'Mine! Steer clear!': 'بارودی سرنگ! بچو!',
+  'Race! Mines, whirlpools and pirates are on the course. First across the flag wins.': 'دوڑ! راستے میں سرنگیں، بھنور اور قزاق ہیں۔ جو پہلے جھنڈے تک پہنچے وہ جیتا۔',
+  'A whirlpool opens in the sea! Keep clear!':
+      'سمندر میں بھنور کھل گیا! دور رہو!',
+  'You are in a sea monster\'s lair! Turn back, or fight!':
+      'تم سمندری عفریت کے ٹھکانے میں ہو! واپس مڑو، یا لڑو!',
+  'Kraken': 'کریکن',
+  'Your ship is badly damaged! Repair it at the Dockyard before you sail?': 'آپ کا جہاز بری طرح ٹوٹا ہوا ہے! سفر سے پہلے ڈاک یارڈ میں اس کی مرمت کریں؟',
+  'Sail anyway': 'پھر بھی روانہ ہوں',
 };
 
 /// Templates for text containing values; {n} is the n-th captured value.

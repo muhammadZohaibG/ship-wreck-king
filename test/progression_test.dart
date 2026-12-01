@@ -238,7 +238,9 @@ void main() {
     });
 
     test('completing m5 unlocks the second region', () {
-      data.completedMissions.addAll(['m1', 'm2', 'm3', 'm4']);
+      data.completedMissions.addAll([
+        for (final m in kMissions.takeWhile((m) => m.id != 'm5')) m.id,
+      ]);
       expect(prog.isRegionUnlocked('pirate_coast'), isFalse);
       final done = missions.handle(GameEvent.upgradePurchased());
       expect(done.single.mission.id, 'm5');
@@ -246,7 +248,9 @@ void main() {
     });
 
     test('harbor defence counts only kills near the harbor', () {
-      data.completedMissions.addAll(['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']);
+      data.completedMissions.addAll([
+        for (final m in kMissions.takeWhile((m) => m.id != 'm8')) m.id,
+      ]);
       missions.handle(GameEvent.enemyDestroyed(EnemyType.raider));
       expect(missions.progressOf(missionById('m8')!), 0);
       missions.handle(
@@ -342,10 +346,10 @@ void main() {
         final boss = ids.indexOf('m10');
         // The six missions right before Captain Black Storm.
         expect(ids.sublist(boss - 6, boss), [
-          'm44', // hunt ten ships
           'm53', // hunt three heavy warships
           'm45', // captain level 7
           'm46', // own a Raider Brig or bigger
+          'm59', // carry supplies through the storm
           'm20', // cannon upgrades
           'm21', // ship upgrades
         ]);
@@ -378,7 +382,7 @@ void main() {
       expect(missions.refresh(), isEmpty);
       data.ownedShips.add('brig'); // tier 2
       expect(missions.refresh().map((c) => c.mission.id), ['m46']);
-      expect(missions.currentMission!.id, 'm20');
+      expect(missions.currentMission!.id, 'm59');
     });
 
     test('meeting the ally and dropping the cargo complete their missions', () {

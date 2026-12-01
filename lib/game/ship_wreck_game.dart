@@ -42,6 +42,7 @@ import 'ships/ship_component.dart';
 import 'spawn_manager.dart';
 import 'world/island_component.dart';
 import 'world/ocean_world.dart';
+import 'world/monster_lair.dart';
 import 'world/sea_gate.dart';
 import 'world/sea_life.dart';
 import 'world/treasure_component.dart';
@@ -196,6 +197,9 @@ class ShipWreckGame extends FlameGame {
 
     world.add(sea);
     sea.add(WaterComponent(region, map));
+    for (final l in map.lairs) {
+      sea.add(MonsterLairComponent(l));
+    }
     for (final g in map.gates) {
       sea.add(SeaGateComponent(g, standing: false));
       sea.add(SeaGateComponent(g, standing: true));
@@ -276,6 +280,19 @@ class ShipWreckGame extends FlameGame {
     // More scattered across the wider sea to explore for.
     for (var i = 0; i < 12; i++) {
       _spawnTreasure(map.portX, map.portY, 1800, map.size * 0.45);
+    }
+    // Each monster sits on a hoard: rich chests for the captain who dares.
+    for (final l in map.lairs) {
+      for (var i = 0; i < 2; i++) {
+        final a = _rnd.nextDouble() * math.pi * 2;
+        final d = l.radius * (0.25 + 0.3 * _rnd.nextDouble());
+        _addPickup(
+          PickupKind.chest,
+          l.x + math.cos(a) * d,
+          l.y + math.sin(a) * d,
+          (region.treasureReward * (2.5 + _rnd.nextDouble())).round(),
+        );
+      }
     }
     // Wreck loot left in the water on earlier voyages.
     for (final w
@@ -896,15 +913,15 @@ class ShipWreckGame extends FlameGame {
         _rnd,
         map.portX,
         map.portY,
-        map.size * 0.18,
-        map.size * 0.42,
+        map.size * 0.25,
+        map.size * 0.44,
         pad: 110,
       );
       if (at == null) continue;
       // Far from any other rare chest, so each is a journey.
       final apart = have.every(
         (p) =>
-            (p.position.x - at.$1).abs() + (p.position.y - at.$2).abs() > 3500,
+            (p.position.x - at.$1).abs() + (p.position.y - at.$2).abs() > 4500,
       );
       if (!apart) continue;
       final coins = (region.treasureReward * (5 + _rnd.nextDouble() * 2))
@@ -989,6 +1006,7 @@ class ShipWreckGame extends FlameGame {
     }
   }
 
+  bool _inLair = false;
   double _gateHint = 0;
   String? _gateHintFor;
 
@@ -1045,6 +1063,16 @@ class ShipWreckGame extends FlameGame {
     _zoneTimer -= dt;
     if (_zoneTimer > 0) return;
     _zoneTimer = 0.5;
+    // A monster's lair is announced the moment the ship sails into it.
+    final lair = map.lairAt(player.motion.x, player.motion.y, 1.05);
+    if (lair != null && !_inLair) {
+      hud.banner.value = BannerInfo(
+        'You are in a sea monster\'s lair! Turn back, or fight!',
+        danger: true,
+      );
+      audio.playSfx(Sfx.warning);
+    }
+    _inLair = lair != null;
     final z = map.territoryAt(player.motion.x, player.motion.y);
     if (identical(z, _zone)) return;
     final was = _zone;

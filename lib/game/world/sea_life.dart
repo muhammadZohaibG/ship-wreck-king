@@ -33,11 +33,13 @@ class Whirlpool extends Component with HasGameReference<ShipWreckGame> {
     if (cycles) {
       // A sea starts with its whirlpools already turning, each with a
       // different time left, so they do not all vanish together.
-      _left = 60 + _rnd.nextDouble() * 90;
+      _left = 20 + _rnd.nextDouble() * 35;
     }
   }
 
-  final double x, y;
+  /// Where it is now. A whirlpool of the sea does not stay put: when it
+  /// dies away it opens again somewhere else.
+  double x, y;
 
   /// Radius at full size; the whirlpool grows to it and shrinks away.
   final double radius;
@@ -54,7 +56,7 @@ class Whirlpool extends Component with HasGameReference<ShipWreckGame> {
   double _left = 1e9;
 
   /// Seconds to form and to die away.
-  static const double _grow = 14;
+  static const double _grow = 4;
 
   /// The size it is right now.
   double get size => radius * scale;
@@ -70,14 +72,58 @@ class Whirlpool extends Component with HasGameReference<ShipWreckGame> {
   /// Hull damage per second at the rim and in the eye (ignores armour). It
   /// grows toward the eye, so the deeper a ship is dragged the faster it
   /// breaks up.
-  static const double rimDps = 2.5, eyeDps = 18;
+  static const double rimDps = 7, eyeDps = 48;
 
   bool covers(double px, double py, [double factor = 1]) {
     final dx = px - x, dy = py - y, r = size * factor;
     return dx * dx + dy * dy < r * r;
   }
 
-  /// Forms, rages, dies away, rests, and forms again in the same place.
+  /// Picks a new place anywhere in the ocean, sometimes close to the
+  /// captain, so one can open up out of nowhere.
+  void _moveAway() {
+    final map = game.map;
+    final p = game.player.motion;
+    for (var i = 0; i < 12; i++) {
+      final near = _rnd.nextDouble() < 0.4 && game.player.alive;
+      final at = near
+          ? map.randomOpenPoint(_rnd, p.x, p.y, 550, 1500, pad: 220)
+          : map.randomOpenPoint(
+              _rnd,
+              map.portX,
+              map.portY,
+              1000,
+              map.size * 0.46,
+              pad: 220,
+            );
+      if (at == null) continue;
+      // Never right in front of the harbour, and clear of other whirlpools.
+      if (map.distanceToNearestHarbor(at.$1, at.$2) < 700) continue;
+      var clear = true;
+      for (final w in game.whirlpools) {
+        if (identical(w, this)) continue;
+        if ((w.x - at.$1).abs() + (w.y - at.$2).abs() < 700) clear = false;
+      }
+      if (!clear) continue;
+      x = at.$1;
+      y = at.$2;
+      return;
+    }
+  }
+
+  /// Tells the captain when one opens nearby.
+  void _announce() {
+    if (!game.isReady || !game.player.alive) return;
+    final dx = game.player.motion.x - x, dy = game.player.motion.y - y;
+    if (dx * dx + dy * dy < 1300 * 1300) {
+      game.hud.banner.value = BannerInfo(
+        'A whirlpool opens in the sea! Keep clear!',
+        danger: true,
+      );
+    }
+  }
+
+  /// Forms, rages, dies away, rests, and forms again somewhere new.
   void _cycle(double dt) {
     if (!cycles) return;
     _left -= dt;
@@ -87,12 +133,13 @@ class Whirlpool extends Component with HasGameReference<ShipWreckGame> {
         if (_left <= 0) {
           _phase = _Swirl.grow;
           _left = _grow;
+          _announce();
         }
       case _Swirl.grow:
         scale = (1 - _left / _grow).clamp(0.0, 1.0);
         if (_left <= 0) {
           _phase = _Swirl.live;
-          _left = 90 + _rnd.nextDouble() * 80;
+          _left = 25 + _rnd.nextDouble() * 30;
         }
       case _Swirl.live:
         scale = 1;
@@ -104,7 +151,8 @@ class Whirlpool extends Component with HasGameReference<ShipWreckGame> {
         scale = (_left / _grow).clamp(0.0, 1.0);
         if (_left <= 0) {
           _phase = _Swirl.gap;
-          _left = 45 + _rnd.nextDouble() * 80;
+          _left = 6 + _rnd.nextDouble() * 22;
+          _moveAway();
         }
     }
   }
@@ -273,7 +321,7 @@ class Whale extends Component with HasGameReference<ShipWreckGame> {
   double x, y, heading;
   final double length;
   double _t = math.Random().nextDouble() * 20;
-  static const double period = 22, surfaceTime = 9;
+  static const double period = 24, surfaceTime = 6;
 
   bool get surfaced => _t % period < surfaceTime;
 
@@ -281,7 +329,7 @@ class Whale extends Component with HasGameReference<ShipWreckGame> {
   bool spotted = false;
 
   /// How close the player must come to a surfaced whale to spot it.
-  static const double spotRange = 330;
+  static const double spotRange = 230;
 
   @override
   void update(double dt) {
@@ -1025,7 +1073,7 @@ class VolcanoLandmark extends Component with HasGameReference<ShipWreckGame> {
   bool found = false;
 
   /// How close the player must come to find it.
-  static const double findRange = 720;
+  static const double findRange = 430;
 
   /// The mountain and its forest, drawn once.
   late final Picture _body;

@@ -75,7 +75,11 @@ abstract class ShipComponent extends PositionComponent
   /// Top-speed multiplier while the sails are torn.
   double get sailFactor =>
       (slowTime > 0 ? 1 - slowAmount : 1) *
-      game.weather.speedFactorAt(motion.x, motion.y);
+      game.weather.speedFactorAt(motion.x, motion.y) *
+      loadFactor;
+
+  /// Top-speed multiplier from what the ship carries (cargo is heavy).
+  double get loadFactor => 1;
 
   /// Sunken NPC ships leave the world; the player's hull stays for a revive.
   bool get removeWhenSunk => true;

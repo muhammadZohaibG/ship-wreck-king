@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import '../game/game_hud_state.dart';
 import '../game/mission_guide.dart' show GuideToast;
 import '../game/world/treasure_component.dart';
+import '../game/world/world_map.dart';
 import '../hud/modern_hud.dart';
 import '../game/ship_wreck_game.dart';
 import '../services/monetization/ad_service.dart';
@@ -209,12 +210,6 @@ class _GameplayScreenState extends State<GameplayScreen>
   void _toMenu() =>
       _leave(() => Navigator.of(context).popUntil((r) => r.isFirst));
 
-  /// Straight to another sea, saving this one first.
-  void _sailTo(String regionId) => _leave(() {
-    Services.instance.profile.transact((p) => p.selectRegion(regionId));
-    context.replaceGame(GameplayScreen(regionId: regionId));
-  });
-
   void _toDockyard() => _leave(
     () => context.replaceGame(DockyardScreen(returnRegionId: widget.regionId)),
   );
@@ -282,7 +277,6 @@ class _GameplayScreenState extends State<GameplayScreen>
               child: _TopHud(
                 game: _game,
                 onPause: _game.pauseGame,
-                onTravel: _sailTo,
                 missionKey: _kMission,
                 radarKey: _kRadar,
                 healthKey: _kHealth,
@@ -406,7 +400,6 @@ class _TopHud extends StatelessWidget {
   const _TopHud({
     required this.game,
     required this.onPause,
-    required this.onTravel,
     this.missionKey,
     this.radarKey,
     this.healthKey,
@@ -416,9 +409,6 @@ class _TopHud extends StatelessWidget {
 
   final ShipWreckGame game;
   final VoidCallback onPause;
-
-  /// Sail straight to the sea of the current mission.
-  final void Function(String regionId) onTravel;
 
   static IconData _guideIcon(GuideKind k) => switch (k) {
     GuideKind.sail => Icons.sailing_rounded,
@@ -464,6 +454,16 @@ class _TopHud extends StatelessWidget {
     if (crate != null) {
       add(crate.dx, crate.dy, HudTheme.brass, BlipKind.objective, pin: true);
     }
+    final buoy = game.sites.checkpointPoint;
+    if (buoy != null) {
+      add(
+        buoy.dx,
+        buoy.dy,
+        const Color(0xFFFFB74D),
+        BlipKind.objective,
+        pin: true,
+      );
+    }
     final drop = game.sites.dropPoint;
     if (drop != null) {
       add(drop.dx, drop.dy, HudTheme.hpHigh, BlipKind.objective, pin: true);
@@ -477,15 +477,16 @@ class _TopHud extends StatelessWidget {
     for (final h in game.map.harbors) {
       add(h.x, h.y, HudTheme.hpHigh, BlipKind.objective, pin: true);
     }
+    // Treasure is only felt close by: the radar does not show chests from
+    // afar, and the rare ones lie hidden until the ship is nearly on them.
     for (final p in game.pickups) {
       if (p.collected) continue;
-      add(
-        p.position.x,
-        p.position.y,
-        HudTheme.brass,
-        BlipKind.dot,
-        pin: p.kind == PickupKind.chest,
-      );
+      final range = p.kind == PickupKind.chest
+          ? (p.rare ? 380.0 : 600.0)
+          : 1000.0;
+      final dx = p.position.x - px, dy = p.position.y - py;
+      if (dx * dx + dy * dy > range * range) continue;
+      add(p.position.x, p.position.y, HudTheme.brass, BlipKind.dot);
     }
     for (final e in game.npcs) {
       if (!e.alive) continue;
@@ -500,6 +501,18 @@ class _TopHud extends StatelessWidget {
     return out;
   }
 
+  /// Monster lairs within radar range, on the same scale as [_blips].
+  List<(Offset, double)> _lairs() {
+    if (!game.isReady) return const [];
+    const range = 1500.0;
+    final px = game.player.motion.x, py = game.player.motion.y;
+    return [
+      for (final l in game.map.lairs)
+        if (Offset(l.x - px, l.y - py).distance < range + l.radius)
+          (Offset((l.x - px) / range, (l.y - py) / range), l.radius / range),
+    ];
+  }
+
   /// Islands within radar range, on the same scale as [_blips].
   List<(Offset, double)> _islands() {
     if (!game.isReady) return const [];
@@ -507,7 +520,10 @@ class _TopHud extends StatelessWidget {
     final px = game.player.motion.x, py = game.player.motion.y;
     return [
       for (final o in game.map.obstacles)
-        if (Offset(o.x - px, o.y - py).distance < range + o.artRadius)
+        // The smoking volcano does not show on the radar: it has to be
+        // searched for.
+        if (o.seed != WorldMap.volcanoSeed &&
+            Offset(o.x - px, o.y - py).distance < range + o.artRadius)
           (Offset((o.x - px) / range, (o.y - py) / range), o.artRadius / range),
     ];
   }
@@ -559,33 +575,6 @@ class _TopHud extends StatelessWidget {
                   onTap: _guideMe,
                 ),
               ),
-              // The mission is in another sea: one tap to sail there.
-              ListenableBuilder(
-                listenable: hud.missionTitle,
-                builder: (_, _) {
-                  final m = Services.instance.profile.missions.currentMission;
-                  if (m == null || m.regionId == game.region.id) {
-                    return const SizedBox.shrink();
-                  }
-                  final open = Services.instance.profile.progression
-                      .isRegionUnlocked(m.regionId);
-                  if (!open) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 250),
-                      child: GameButton(
-                        label: 'Sail to ${L.t(regionById(m.regionId).name)}',
-                        icon: Icons.sailing,
-                        tone: ButtonTone.gold,
-                        height: 40,
-                        fontSize: 14,
-                        onPressed: () => onTravel(m.regionId),
-                      ),
-                    ),
-                  );
-                },
-              ),
               const SizedBox(height: 8),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 250),
@@ -631,6 +620,7 @@ class _TopHud extends StatelessWidget {
                   builder: (_, _, _) => MiniMap(
                     size: 104,
                     blips: _blips(),
+                    zones: _lairs(),
                     islands: _islands(),
                     heading: game.isReady
                         ? game.player.motion.heading + math.pi / 2

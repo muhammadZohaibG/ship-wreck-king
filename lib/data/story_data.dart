@@ -120,56 +120,56 @@ const List<StoryChapter> kChapters = [
     'The Leaky Boat',
     'beginners_bay',
     1,
-    6,
+    8,
     'Learn to sail. Sink the scouts. Fix up your ship.',
   ),
   StoryChapter(
     'The Pirate Coast',
     'pirate_coast',
-    7,
-    10,
+    9,
+    14,
     'Pirates attack the coast. Save the harbour.',
   ),
   StoryChapter(
     'The Black Storm',
     'stormy_waters',
-    11,
-    18,
+    15,
+    24,
     'Sail into the storm. Beat the Black Storm.',
   ),
   StoryChapter(
     'The Forbidden Islands',
     'forbidden_islands',
-    19,
-    23,
+    25,
+    31,
     'Hidden treasure. Elite pirates.',
   ),
   StoryChapter(
     'The Coral Reefs',
     'coral_reefs',
-    24,
-    31,
+    32,
+    41,
     'A sea monster. A tyrant. A road north.',
   ),
   StoryChapter(
     'The Smuggler\'s Strait',
     'smugglers_strait',
-    32,
-    37,
+    42,
+    49,
     'Warships everywhere. Learn the Emperor\'s secret.',
   ),
   StoryChapter(
     'The Volcano Isles',
     'volcano_isles',
-    38,
-    45,
+    50,
+    59,
     'Where the Emperor\'s cannons are made.',
   ),
   StoryChapter(
     'The King\'s Ocean',
     'kings_ocean',
-    46,
-    53,
+    60,
+    69,
     'Beat the Sea Emperor. Become king.',
   ),
 ];
@@ -215,7 +215,7 @@ const List<StoryBeat> kStoryBeats = [
     'c1_end',
     'The Cloud Gate',
     StoryTrigger.done,
-    6,
+    8,
     gateTo: 'pirate_coast',
     [
       StoryPage(
@@ -234,7 +234,7 @@ const List<StoryBeat> kStoryBeats = [
     'c2_start',
     'Smoke on the Coast',
     StoryTrigger.reach,
-    7,
+    9,
     showTask: true,
     [
       StoryPage(
@@ -248,7 +248,7 @@ const List<StoryBeat> kStoryBeats = [
       ),
     ],
   ),
-  StoryBeat('c2_wrecks', 'What the Sea Gives Back', StoryTrigger.done, 8, [
+  StoryBeat('c2_wrecks', 'What the Sea Gives Back', StoryTrigger.done, 10, [
     StoryPage(
       'You found a brass compass in the wreck. It has your family\'s mark. Your father\'s ship sank here.',
       StoryScene.wreck,
@@ -258,7 +258,7 @@ const List<StoryBeat> kStoryBeats = [
     'c2_end',
     'The Harbour Holds',
     StoryTrigger.done,
-    10,
+    14,
     gateTo: 'stormy_waters',
     [
       StoryPage(
@@ -277,7 +277,7 @@ const List<StoryBeat> kStoryBeats = [
     'c3_start',
     'Into the Storm',
     StoryTrigger.reach,
-    11,
+    15,
     showTask: true,
     [
       StoryPage(
@@ -295,7 +295,7 @@ const List<StoryBeat> kStoryBeats = [
     'c3_arm',
     'Forged in Thunder',
     StoryTrigger.reach,
-    16,
+    22,
     showTask: true,
     [
       StoryPage(
@@ -308,7 +308,7 @@ const List<StoryBeat> kStoryBeats = [
     'c3_end',
     'The Black Storm Falls',
     StoryTrigger.done,
-    18,
+    24,
     gateTo: 'forbidden_islands',
     [
       StoryPage(
@@ -326,7 +326,7 @@ const List<StoryBeat> kStoryBeats = [
     'c4_start',
     'The Forbidden Chart',
     StoryTrigger.reach,
-    19,
+    25,
     showTask: true,
     [
       StoryPage(
@@ -339,7 +339,7 @@ const List<StoryBeat> kStoryBeats = [
       ),
     ],
   ),
-  StoryBeat('c4_mid', 'A Call in the Fog', StoryTrigger.done, 22, [
+  StoryBeat('c4_mid', 'A Call in the Fog', StoryTrigger.done, 30, [
     StoryPage(
       'A bottle washes ashore. Inside is a message. "Come to the reefs. Stop the Reef Tyrant." It has your father\'s mark.',
       StoryScene.forbidden,
@@ -349,7 +349,7 @@ const List<StoryBeat> kStoryBeats = [
     'c4_end',
     'The Road to the Reefs',
     StoryTrigger.done,
-    23,
+    31,
     gateTo: 'coral_reefs',
     [
       StoryPage(
@@ -363,7 +363,7 @@ const List<StoryBeat> kStoryBeats = [
     'c5_start',
     'Beauty and Teeth',
     StoryTrigger.reach,
-    24,
+    32,
     showTask: true,
     [
       StoryPage(
@@ -377,7 +377,7 @@ const List<StoryBeat> kStoryBeats = [
       ),
     ],
   ),
-  StoryBeat('c5_monster', 'Something Below', StoryTrigger.done, 28, [
+  StoryBeat('c5_monster', 'Something Below', StoryTrigger.done, 37, [
     StoryPage(
       'That was no normal sea monster. The Emperor\'s men feed it. It guards his reefs.',
       StoryScene.reefs,
@@ -387,7 +387,7 @@ const List<StoryBeat> kStoryBeats = [
     'c5_tyrant',
     'The Reef Tyrant',
     StoryTrigger.reach,
-    31,
+    41,
     showTask: true,
     [
       StoryPage(
@@ -400,7 +400,7 @@ const List<StoryBeat> kStoryBeats = [
     'c5_end',
     'The Tyrant Sinks',
     StoryTrigger.done,
-    31,
+    41,
     gateTo: 'smugglers_strait',
     [
       StoryPage(
@@ -414,7 +414,7 @@ const List<StoryBeat> kStoryBeats = [
     'c6_start',
     'The Narrow Sea',
     StoryTrigger.reach,
-    32,
+    42,
     showTask: true,
     [
       StoryPage(
@@ -423,7 +423,7 @@ const List<StoryBeat> kStoryBeats = [
       ),
     ],
   ),
-  StoryBeat('c6_beacon', 'A Light in the Dark', StoryTrigger.done, 34, [
+  StoryBeat('c6_beacon', 'A Light in the Dark', StoryTrigger.done, 45, [
     StoryPage(
       'The rescued crew will follow you now. "The Emperor\'s cannons are made in the Volcano Isles," they say. "Stop the forge. Stop his fleet."',
       StoryScene.strait,
@@ -434,7 +434,7 @@ const List<StoryBeat> kStoryBeats = [
     'c6_end',
     'The Smugglers\' Secret',
     StoryTrigger.done,
-    37,
+    49,
     gateTo: 'volcano_isles',
     [
       StoryPage(
@@ -448,7 +448,7 @@ const List<StoryBeat> kStoryBeats = [
     'c7_start',
     'Ash and Iron',
     StoryTrigger.reach,
-    38,
+    50,
     showTask: true,
     [
       StoryPage(
@@ -462,7 +462,7 @@ const List<StoryBeat> kStoryBeats = [
       ),
     ],
   ),
-  StoryBeat('c7_kraken', 'The Kraken', StoryTrigger.done, 42, [
+  StoryBeat('c7_kraken', 'The Kraken', StoryTrigger.done, 56, [
     StoryPage(
       'The kraken sinks back into the dark. Even the sea fears your cannons now.',
       StoryScene.volcano,
@@ -472,7 +472,7 @@ const List<StoryBeat> kStoryBeats = [
     'c7_admiral',
     'The Magma Admiral',
     StoryTrigger.reach,
-    45,
+    59,
     showTask: true,
     [
       StoryPage(
@@ -485,7 +485,7 @@ const List<StoryBeat> kStoryBeats = [
     'c7_end',
     'The Forge Goes Cold',
     StoryTrigger.done,
-    45,
+    59,
     gateTo: 'kings_ocean',
     [
       StoryPage(
@@ -504,7 +504,7 @@ const List<StoryBeat> kStoryBeats = [
     'c8_start',
     'Crown Waters',
     StoryTrigger.reach,
-    46,
+    60,
     showTask: true,
     [
       StoryPage(
@@ -521,7 +521,7 @@ const List<StoryBeat> kStoryBeats = [
     'c8_guns',
     'The Final Guns',
     StoryTrigger.reach,
-    51,
+    67,
     showTask: true,
     [
       StoryPage(
@@ -534,7 +534,7 @@ const List<StoryBeat> kStoryBeats = [
     'c8_boss',
     'The Sea Emperor',
     StoryTrigger.reach,
-    53,
+    69,
     showTask: true,
     [
       StoryPage(
@@ -548,7 +548,7 @@ const List<StoryBeat> kStoryBeats = [
       ),
     ],
   ),
-  StoryBeat('c8_end', 'The Ship Wreck King', StoryTrigger.done, 53, [
+  StoryBeat('c8_end', 'The Ship Wreck King', StoryTrigger.done, 69, [
     StoryPage(
       'The Emperor\'s ship breaks in two. It sinks into the deep. For the first time in years, the sea is quiet.',
       StoryScene.kings,

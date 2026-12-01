@@ -95,6 +95,10 @@ class PlayerShip extends ShipComponent {
   @override
   double get drawScale => 1.2;
 
+  /// A ship loaded with cargo sails slower.
+  @override
+  double get loadFactor => game.sites.carrying ? 0.78 : 1;
+
   @override
   void controlUpdate(double dt) {
     for (final g in guns) {

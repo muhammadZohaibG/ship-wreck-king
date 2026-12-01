@@ -13,6 +13,9 @@ import 'combat/damage_system.dart';
 import 'game_hud_state.dart';
 import 'ship_wreck_game.dart';
 import 'ships/enemy_ship.dart';
+import '../models/weapon_definition.dart';
+import '../services/audio_manager.dart';
+import 'world/sea_life.dart' show Whirlpool;
 
 /// The flag buoy at the end of a race course.
 class RaceGoal extends Component with HasGameReference<ShipWreckGame> {
@@ -68,6 +71,85 @@ class RaceGoal extends Component with HasGameReference<ShipWreckGame> {
   }
 }
 
+/// A drifting sea mine on the race course. Whoever touches it, the captain
+/// or the racer, is thrown back and slowed; the captain's hull is hurt too.
+class RaceMine extends Component with HasGameReference<ShipWreckGame> {
+  RaceMine(this.x, this.y) : super(priority: 4);
+
+  final double x, y;
+  double _t = math.Random().nextDouble() * 6;
+  bool spent = false;
+
+  /// How close a hull must come to set it off.
+  static const double trigger = 70;
+
+  final Paint _p = Paint();
+
+  @override
+  void update(double dt) {
+    _t += dt;
+    if (spent || !game.isReady) return;
+    for (final s in [
+      game.player,
+      ...?game.race.racer == null ? null : [game.race.racer!],
+    ]) {
+      if (!s.alive) continue;
+      final dx = s.motion.x - x, dy = s.motion.y - y;
+      final r = trigger + s.radius * 0.5;
+      if (dx * dx + dy * dy > r * r) continue;
+      spent = true;
+      game.fx.explosion(x, y, scale: 0.9);
+      game.fx.splash(x, y);
+      game.playSfxAt(Sfx.explosion, x, y);
+      final d = math.sqrt(dx * dx + dy * dy);
+      final nx = d < 1 ? 1.0 : dx / d, ny = d < 1 ? 0.0 : dy / d;
+      s.motion
+        ..pushX += nx * 330
+        ..pushY += ny * 330
+        ..speed *= 0.4;
+      s.applyEffect(const ShotEffect(slow: 0.5, slowSeconds: 2.2), 0);
+      if (identical(s, game.player)) {
+        s.hit(s.health.max * 0.09, pierce: true);
+        game.addShake(6);
+        game.hud.banner.value = BannerInfo('Mine! Steer clear!', danger: true);
+      }
+      removeFromParent();
+      return;
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    if (spent || !game.seaView.inflate(120).contains(Offset(x, y))) return;
+    final bob = math.sin(_t * 2.2) * 3;
+    canvas.save();
+    canvas.translate(x, y);
+    Camera3D.standUp(canvas);
+    // Shadow on the water.
+    _p.color = const Color(0x33000000);
+    canvas.drawOval(const Rect.fromLTWH(-22, 2, 44, 12), _p);
+    canvas.translate(0, bob - 14);
+    // Spikes.
+    _p.color = const Color(0xFF2B2F36);
+    for (var i = 0; i < 8; i++) {
+      final a = i / 8 * math.pi * 2;
+      canvas.drawCircle(Offset(math.cos(a) * 20, math.sin(a) * 20), 5, _p);
+    }
+    // Body.
+    _p.shader = Gradient.radial(const Offset(-6, -8), 24, [
+      const Color(0xFF6B7380),
+      const Color(0xFF1E2228),
+    ]);
+    canvas.drawCircle(Offset.zero, 17, _p);
+    _p.shader = null;
+    // The warning light blinks.
+    final on = (_t * 2.5) % 1 < 0.5;
+    _p.color = on ? const Color(0xFFFF3B30) : const Color(0xFF5A1612);
+    canvas.drawCircle(const Offset(0, -17), 4, _p);
+    canvas.restore();
+  }
+}
+
 /// The racer: a fast allied boat that sails for the flag and cannot be
 /// sunk, so a race is only ever won by speed and good steering.
 class RacerShip extends EnemyShip {
@@ -85,7 +167,7 @@ class RacerShip extends EnemyShip {
   final double goalX, goalY;
 
   /// How fast the racer goes compared with the player's top speed.
-  static const double paceOfPlayer = 0.9;
+  static const double basePace = 1.0;
 
   @override
   DamageResult hit(
@@ -97,7 +179,9 @@ class RacerShip extends EnemyShip {
 
   @override
   void controlUpdate(double dt) {
-    final pace = game.player.motion.maxSpeed * paceOfPlayer;
+    // Deeper seas, quicker racers.
+    final pace =
+        game.player.motion.maxSpeed * (basePace + 0.015 * game.region.index);
     motion.maxSpeed = pace * sailFactor;
     motion.update(dt, desiredHeading: _steer(), throttle: 1);
   }
@@ -120,6 +204,11 @@ class RacerShip extends EnemyShip {
           final dx = px - w.x, dy = py - w.y;
           if (dx * dx + dy * dy < math.pow(w.size * 1.4, 2)) clear = false;
         }
+        for (final m in game.race.mines) {
+          if (m.spent) continue;
+          final dx = px - m.x, dy = py - m.y;
+          if (dx * dx + dy * dy < 150 * 150) clear = false;
+        }
         if (!clear) break;
       }
       if (clear) return a;
@@ -138,6 +227,10 @@ class RaceManager {
 
   RaceGoal? goal;
   RacerShip? racer;
+
+  /// Sea mines, whirlpools and pirates that make the course a fight.
+  final List<RaceMine> mines = [];
+  final List<Whirlpool> _pools = [];
   double _wait = 8;
 
   /// Total races won this sortie (for tests).
@@ -181,7 +274,7 @@ class RaceManager {
   void _start() {
     final map = game.map;
     final p = game.player.motion;
-    final end = map.randomOpenPoint(_rnd, p.x, p.y, 2400, 3200, pad: 220);
+    final end = map.randomOpenPoint(_rnd, p.x, p.y, 3000, 4200, pad: 220);
     if (end == null) {
       _wait = 3;
       return;
@@ -223,7 +316,58 @@ class RaceManager {
     game.addEnemy(ship);
     goal = RaceGoal(end.$1, end.$2);
     game.sea.add(goal!);
-    game.hud.banner.value = BannerInfo('Race! First across the flag wins.');
+    _laySeaHazards(start, end);
+    game.hud.banner.value = BannerInfo(
+      'Race! Mines, whirlpools and pirates are on the course. First across the flag wins.',
+      danger: true,
+    );
+  }
+
+  /// Makes the course hard: a field of drifting mines (some right on the
+  /// racing line), whirlpools that cannot be flown over, and pirates
+  /// lying in wait.
+  void _laySeaHazards((double, double) a, (double, double) b) {
+    final map = game.map;
+    final dx = b.$1 - a.$1, dy = b.$2 - a.$2;
+    final len = math.max(1.0, math.sqrt(dx * dx + dy * dy));
+    final nx = -dy / len, ny = dx / len;
+    (double, double) at(double t, double side) =>
+        (a.$1 + dx * t + nx * side, a.$2 + dy * t + ny * side);
+
+    final count = 16 + game.region.index * 2;
+    for (var i = 0; i < count; i++) {
+      final t = 0.12 + _rnd.nextDouble() * 0.78;
+      // About half lie on the racing line itself.
+      final side = _rnd.nextDouble() < 0.5
+          ? (_rnd.nextDouble() - 0.5) * 90
+          : (_rnd.nextDouble() - 0.5) * 520;
+      final c = at(t, side);
+      if (map.isBlocked(c.$1, c.$2, 90)) continue;
+      final m = RaceMine(c.$1, c.$2);
+      mines.add(m);
+      game.sea.add(m);
+    }
+    for (final (t, side) in const [(0.38, -150.0), (0.7, 170.0)]) {
+      final c = at(t, side);
+      final spot = map.randomOpenPoint(_rnd, c.$1, c.$2, 0, 200, pad: 220);
+      if (spot == null) continue;
+      _pools.add(game.addWhirlpool(spot.$1, spot.$2, radius: 140));
+    }
+    if (game.weather.stormsEnabled) {
+      final c = at(0.55, 120);
+      game.weather.addStorm(c.$1, c.$2, 800);
+    }
+    final mid = at(0.5, 0);
+    for (var k = 0; k < 3; k++) {
+      final spot = map.randomOpenPoint(_rnd, mid.$1, mid.$2, 0, 420, pad: 90);
+      if (spot == null) continue;
+      final ship = game.spawner.spawnAmbush(
+        spot.$1,
+        spot.$2,
+        type: game.region.index >= 3 ? EnemyType.elite : EnemyType.raider,
+      );
+      ship?.aggroTime = 40;
+    }
   }
 
   void _finish({required bool won}) {
@@ -247,6 +391,14 @@ class RaceManager {
     goal = null;
     racer?.removeFromParent();
     racer = null;
+    for (final m in mines) {
+      m.removeFromParent();
+    }
+    mines.clear();
+    for (final w in _pools) {
+      game.removeWhirlpool(w);
+    }
+    _pools.clear();
   }
 }
 

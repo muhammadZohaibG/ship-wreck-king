@@ -81,7 +81,20 @@ class SpawnManager {
   EnemyType? get _bountyType {
     final m = _mission;
     if (m == null || m.regionId != game.region.id) return null;
+    // Sea monsters keep to their lairs; they are never sent out as bounty.
+    if (m.enemyType == EnemyType.monster) return null;
     return m.objective == MissionObjective.destroyType ? m.enemyType : null;
+  }
+
+  /// The monster of each lair, and when a lost one comes back.
+  final List<_Keeper> _keepers = [];
+
+  /// A monster hunt is on: lairs refill sooner.
+  bool get _hunting {
+    final m = _mission;
+    return m != null &&
+        m.objective == MissionObjective.destroyType &&
+        m.enemyType == EnemyType.monster;
   }
 
   /// Ships each flag keeps at sea in this region.
@@ -136,10 +149,43 @@ class SpawnManager {
         _spawnMember(sq);
       }
     }
+    // A monster in every lair.
+    for (final l in game.map.lairs) {
+      final k = _Keeper(l);
+      k.monster = _makeMonster(l);
+      _keepers.add(k);
+    }
+  }
+
+  SeaMonster _makeMonster(Lair l) {
+    final e = _create(kSeaSerpent, l.x, l.y, faction: Faction.monster);
+    return (e as SeaMonster)..bindLair(l.x, l.y, l.radius);
+  }
+
+  /// Lairs refill a while after their monster is slain, once nobody is
+  /// sailing in them.
+  void _updateLairs(double dt) {
+    final p = game.player.motion;
+    for (final k in _keepers) {
+      final m = k.monster;
+      if (m != null && !m.isRemoved && m.alive) continue;
+      if (m != null) {
+        k.monster = null;
+        k.respawn = _hunting ? 70 : 160;
+      }
+      k.respawn -= dt;
+      if (k.respawn > 0) continue;
+      if (k.lair.contains(p.x, p.y, 1.4)) {
+        k.respawn = 5;
+        continue;
+      }
+      k.monster = _makeMonster(k.lair);
+    }
   }
 
   void update(double dt) {
     elapsed += dt;
+    _updateLairs(dt);
     _maybeSpawnBoss();
     _recycleRogues(dt);
     for (final sq in squads) {
@@ -232,6 +278,8 @@ class SpawnManager {
         c = map.randomOpenPoint(_rnd, p.x, p.y, 800, 1400);
       }
       if (c == null) continue;
+      // Nobody sets up house in a monster's lair.
+      if (map.lairAt(c.$1, c.$2, 1.25) != null) continue;
       final dp = math.sqrt(math.pow(c.$1 - p.x, 2) + math.pow(c.$2 - p.y, 2));
       // Guards share the harbour with the player's spawn; keep them from
       // appearing on top of (or right across the bow of) the player.
@@ -372,4 +420,13 @@ class SpawnManager {
 
   bool isNearHarbor(double x, double y) =>
       game.map.distanceToPort(x, y) < WorldMap.harborDefenseRange;
+}
+
+/// The monster of one lair, and the time left before a slain one returns.
+class _Keeper {
+  _Keeper(this.lair);
+
+  final Lair lair;
+  SeaMonster? monster;
+  double respawn = 0;
 }

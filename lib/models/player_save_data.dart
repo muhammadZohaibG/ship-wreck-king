@@ -151,7 +151,7 @@ class PlayerSaveData {
        purchases = purchases ?? {},
        wreckLoot = wreckLoot ?? {};
 
-  static const int currentVersion = 6;
+  static const int currentVersion = 7;
   static const String starterShipId = 'skiff';
   static const String starterWeaponId = 'basic';
   static const String starterRegionId = 'beginners_bay';

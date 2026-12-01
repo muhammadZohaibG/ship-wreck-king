@@ -390,6 +390,42 @@ void main() {
       expect(game.race.running, isFalse);
     });
 
+    testWidgets('the course is full of mines, whirlpools and pirates', (
+      tester,
+    ) async {
+      final s = await setUpServices();
+      doneBefore(s, 'm38');
+      final game = await start(tester, 'smugglers_strait');
+      calmSea(game);
+      final whirl0 = game.whirlpools.length;
+      game.race.startNow();
+      expect(game.race.mines.length, greaterThan(10));
+      expect(game.whirlpools.length, greaterThan(whirl0));
+      expect(game.npcs.where((e) => game.hostile(game.player, e)), isNotEmpty);
+      // A mine hurts the captain's hull and slows the ship.
+      final p = game.player;
+      p.health.revive(p.health.max);
+      final mine = game.race.mines.first;
+      p.motion
+        ..x = mine.x
+        ..y = mine.y;
+      final hp = p.health.current;
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(mine.spent, isTrue);
+      expect(p.health.current, lessThan(hp));
+      expect(p.slowTime, greaterThan(0));
+      // The racer is quicker than it used to be.
+      expect(game.race.racer!.motion.maxSpeed, greaterThan(0));
+      // The course is cleared when the race ends.
+      final goal = game.race.goal!;
+      p.motion
+        ..x = goal.x
+        ..y = goal.y;
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(game.race.mines, isEmpty);
+      expect(game.whirlpools.length, whirl0);
+    });
+
     testWidgets('a lost race is not a win and starts over', (tester) async {
       final s = await setUpServices();
       doneBefore(s, 'm38');

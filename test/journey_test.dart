@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ship_wreck_king/data/missions_data.dart';
 import 'package:ship_wreck_king/data/regions_data.dart';
+import 'package:ship_wreck_king/data/ocean_graph.dart';
 import 'package:ship_wreck_king/game/ship_wreck_game.dart';
 import 'package:ship_wreck_king/game/weather.dart';
 import 'package:ship_wreck_king/models/faction.dart';
@@ -35,8 +36,8 @@ Future<ShipWreckGame> start(WidgetTester tester, String regionId) async {
 }
 
 void main() {
-  group('Whirlpools come and go in the same places', () {
-    testWidgets('they form, rage, die away and return where they were', (
+  group('Whirlpools come and go in new places', () {
+    testWidgets('they form, rage, die away and open again somewhere else', (
       tester,
     ) async {
       final s = await setUpServices();
@@ -47,8 +48,12 @@ void main() {
       final x = w.x, y = w.y;
       expect(w.active, isTrue, reason: 'a sea starts with them turning');
       var gone = false, returned = false;
+      final spots = <String>{'$x,$y'};
       for (var t = 0; t < 900; t++) {
         w.update(1);
+        spots.add('${w.x},${w.y}');
+        // Always in open water, away from the harbour.
+        expect(game.map.distanceToNearestHarbor(w.x, w.y), greaterThan(600));
         if (w.scale < 0.01) gone = true;
         if (gone && w.scale > 0.99) returned = true;
         if (!w.active) {
@@ -58,8 +63,7 @@ void main() {
       }
       expect(gone, isTrue, reason: 'it dies away');
       expect(returned, isTrue, reason: 'and forms again');
-      expect(w.x, x);
-      expect(w.y, y);
+      expect(spots.length, greaterThan(2), reason: 'it keeps moving about');
     });
 
     testWidgets('a gone whirlpool does not hurt a ship in its place', (
@@ -227,11 +231,23 @@ void main() {
           ..y = crate.dy;
         await tester.pump(const Duration(milliseconds: 100));
         expect(sites.carrying, isTrue);
+        expect(sites.checksLeft, 2, reason: 'two buoys to round first');
         expect(
           sites.cargoTarget,
-          drop,
-          reason: 'now the arrow leads to the drop',
+          isNot(drop),
+          reason: 'the arrow leads to the first buoy, not the drop',
         );
+        expect(game.player.loadFactor, lessThan(1), reason: 'cargo is heavy');
+        // Dropping it before rounding the buoys does nothing.
+        game.player.motion
+          ..x = drop.dx
+          ..y = drop.dy;
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(s.profile.missions.isCompleted('m48'), isFalse);
+        game.player.motion
+          ..x = crate.dx
+          ..y = crate.dy;
+        await tester.pump(const Duration(milliseconds: 100));
         // Pirates come for the cargo ship while it sails.
         final sent = sites.ambushesSent;
         game.player.motion
@@ -239,6 +255,7 @@ void main() {
           ..y = crate.dy;
         for (var i = 0; i < 480; i++) {
           game.player.health.revive(game.player.health.max);
+          game.player.invulnerable = 2;
           await tester.pump(const Duration(milliseconds: 33));
         }
         expect(
@@ -246,9 +263,19 @@ void main() {
           greaterThan(sent),
           reason: 'an ambush is sprung',
         );
-        // Sunk with the cargo aboard: it is lost.
-        game.player.hit(1e9);
+        // Hard knocks wreck the cargo.
+        expect(sites.carrying, isTrue);
+        game.player.invulnerable = 0;
+        game.player.health.revive(game.player.health.max);
+        game.player.hit(game.player.health.max * 0.7, pierce: true);
         await tester.pump(const Duration(milliseconds: 100));
+        expect(sites.carrying, isFalse, reason: 'the cargo broke up');
+        // A fresh crate is set out a few seconds later.
+        game.player.health.revive(game.player.health.max);
+        for (var i = 0; i < 200; i++) {
+          await tester.pump(const Duration(milliseconds: 33));
+        }
+        expect(sites.cargoTarget, isNotNull, reason: 'a new crate');
         expect(sites.carrying, isFalse);
       },
     );
@@ -267,6 +294,15 @@ void main() {
         ..y = crate.dy;
       await tester.pump(const Duration(milliseconds: 100));
       expect(game.sites.carrying, isTrue);
+      // Round both buoys, then drop it.
+      for (var i = 0; i < 2; i++) {
+        final buoy = game.sites.cargoTarget!;
+        game.player.motion
+          ..x = buoy.dx
+          ..y = buoy.dy;
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(game.sites.checksLeft, 0);
       game.player.motion
         ..x = drop.dx
         ..y = drop.dy;
@@ -286,35 +322,37 @@ void main() {
       game.guide.show();
       final t = game.hud.guideToast.value!;
       expect(t.text, contains('Coral Reefs'));
-      expect(t.text, contains('Sail button'));
+      // The way there is through the cloud gates, not a button or a chart.
+      expect(t.text, contains('cloud gate'));
+      expect(t.text, isNot(contains('Sail button')));
+      expect(t.text, isNot(contains('sea chart')));
+      // The arrow points at the gate that leads toward the Coral Reefs, and
+      // the words name its edge of the sea.
+      final next = nextOceanToward(
+        'beginners_bay',
+        'coral_reefs',
+        canEnter: s.profile.progression.isRegionUnlocked,
+      )!;
+      final gate = game.map.gateTo(next)!;
+      expect(t.text, contains('${gate.side.label.toLowerCase()} edge'));
+      expect(game.guide.target, Offset(gate.x, gate.y));
       // The pause menu has no map or dockyard, so it must not be promised.
       expect(t.text, isNot(contains('pause')));
       expect(t.text, contains(s.profile.missions.currentMission!.hint));
     });
   });
 
-  group('Sail straight to the mission sea', () {
-    testWidgets('a button appears and takes you there in one tap', (
+  group('No button to jump to another sea', () {
+    testWidgets('a goal in another sea shows no Sail button at all', (
       tester,
     ) async {
       final s = await setUpServices();
       doneBefore(s, 'm25');
-      var game = await start(tester, 'beginners_bay');
+      final game = await start(tester, 'beginners_bay');
       calmSea(game);
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Sail to Coral Reefs'), findsOneWidget);
-      await tester.tap(find.text('Sail to Coral Reefs'));
-      for (var i = 0; i < 40; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      game = tester
-          .widget<GameWidget<ShipWreckGame>>(
-            find.byType(GameWidget<ShipWreckGame>),
-          )
-          .game!;
-      expect(game.region.id, 'coral_reefs');
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Sail to Coral Reefs'), findsNothing);
+      expect(find.textContaining('Sail to '), findsNothing);
+      expect(game.region.id, 'beginners_bay');
     });
   });
 }
