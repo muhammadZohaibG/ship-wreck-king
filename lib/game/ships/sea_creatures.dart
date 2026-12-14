@@ -640,7 +640,7 @@ class Castle extends EnemyShip with _Hostile {
     final sinkT = alive
         ? 0.0
         : (sinkTime / ShipComponent.sinkDuration).clamp(0.0, 1.0);
-    final k = style.length * drawScale / 200;
+    final k = style.length * drawScale / 300;
     canvas.save();
     Camera3D.standUp(canvas);
     canvas.scale(k);

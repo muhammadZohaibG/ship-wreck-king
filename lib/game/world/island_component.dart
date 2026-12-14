@@ -197,11 +197,68 @@ class Island3D {
     IslandKind.reef => _reef(),
     IslandKind.rocky => _rocky(),
     IslandKind.palm => _palmIsland(),
+    IslandKind.castle => _castleIsland(),
   };
 
   // Dome profile: slice scale at height fraction u.
   static double _dome(double u) =>
       math.pow(math.cos(u * math.pi / 2), 0.7).toDouble();
+
+  /// A wide, flat island with a green meadow, made to carry a castle at its
+  /// centre. Palms and rocks ring the shore; the middle is left clear.
+  double _castleIsland() {
+    final beachH = r * 0.05, lawnH = r * 0.04;
+    final beachN = math.max(2, (beachH / dz).ceil());
+    for (var i = 0; i <= beachN; i++) {
+      final u = i / beachN;
+      _slice(
+        IslandArt.blob(r * (1.04 - 0.05 * u), seed),
+        beachH * u,
+        Color.lerp(
+          Color.lerp(_sand, const Color(0xFF4A3D2A), 0.55)!,
+          _sand,
+          u,
+        )!,
+        light: 0.6,
+      );
+    }
+    // The meadow: two flat grass steps.
+    final dark = Color.lerp(_grass, const Color(0xFF0B2A12), 0.35)!;
+    final light = Color.lerp(_grass, const Color(0xFFDDF08A), 0.18)!;
+    for (var i = 0; i < 3; i++) {
+      _slice(
+        IslandArt.blob(r * (0.84 - 0.06 * i), seed + 1, rough: 0.1),
+        beachH + lawnH * (i + 1) / 3,
+        Color.lerp(dark, light, i / 2)!,
+      );
+    }
+    final items = <(Offset, bool, double)>[];
+    for (var i = 0; i < 9; i++) {
+      final a = rnd.nextDouble() * math.pi * 2;
+      items.add((
+        Offset(math.cos(a), math.sin(a)) * r * (0.7 + rnd.nextDouble() * 0.2),
+        true,
+        26 + rnd.nextDouble() * 14,
+      ));
+    }
+    for (var i = 0; i < 5; i++) {
+      final a = rnd.nextDouble() * math.pi * 2;
+      items.add((
+        Offset(math.cos(a), math.sin(a)) * r * (0.88 + rnd.nextDouble() * 0.06),
+        false,
+        r * (0.04 + rnd.nextDouble() * 0.03),
+      ));
+    }
+    items.sort((a, b) => a.$1.dy.compareTo(b.$1.dy));
+    for (final (o, tree, size) in items) {
+      if (tree) {
+        _palm(o, beachH + lawnH, size, rnd.nextDouble() * 2 - 1);
+      } else {
+        _boulder(o, beachH, size);
+      }
+    }
+    return beachH + lawnH + 40;
+  }
 
   double _palmIsland() {
     final beachH = r * 0.07, hillH = r * 0.42;

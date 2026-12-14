@@ -58,8 +58,8 @@ void main() {
     debugPrint('SCENE: castle');
     await hold(
       t, g,
-      c.motion.x + math.cos(f.facing) * 520,
-      c.motion.y + math.sin(f.facing) * 520,
+      c.motion.x + math.cos(f.facing) * (f.islandRadius + 330),
+      c.motion.y + math.sin(f.facing) * (f.islandRadius + 330),
       f.facing + math.pi, 1200,
     );
   }, timeout: const Timeout(Duration(minutes: 30)));

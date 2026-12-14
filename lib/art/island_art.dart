@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import '../models/region_definition.dart';
 
-enum IslandKind { palm, rocky, reef }
+enum IslandKind { palm, rocky, reef, castle }
 
 /// Procedurally drawn islands. Each island is recorded into a [Picture]
 /// once, centred on the origin.

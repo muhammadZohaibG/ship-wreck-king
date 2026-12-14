@@ -402,7 +402,7 @@ class WorldMap {
     final fr = math.Random(region.seed * 37 + 11);
     final fortCount = const [0, 1, 2, 2, 3, 3, 4, 4][region.index.clamp(0, 7)];
     for (var tries = 0; forts.length < fortCount && tries < 1500; tries++) {
-      final art = 215 + fr.nextDouble() * 55;
+      final art = 400 + fr.nextDouble() * 60;
       final x = 1000 + fr.nextDouble() * (size - 2000);
       final y = 1000 + fr.nextDouble() * (size - 2000);
       var ok = true;
@@ -450,22 +450,14 @@ class WorldMap {
           y,
           solid,
           art,
-          forts.length.isEven ? IslandKind.rocky : IslandKind.palm,
+          IslandKind.castle,
           castleSeed + forts.length,
         ),
       );
-      // The castle stands near the shore, on the side facing the player's
-      // harbour so it commands the approach.
-      final a = math.atan2(py - y, px - x) + (fr.nextDouble() - 0.5) * 1.2;
+      // The castle stands at the centre of its island, which faces the
+      // player's harbour.
       forts.add(
-        Fort(
-          x + math.cos(a) * (solid - 52),
-          y + math.sin(a) * (solid - 52),
-          x,
-          y,
-          solid,
-          a,
-        ),
+        Fort(x, y, x, y, solid, math.atan2(py - y, px - x)),
       );
     }
     // Gang waters on opposite sides of the port, well out from home, and

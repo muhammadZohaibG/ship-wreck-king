@@ -194,8 +194,8 @@ void main() {
       var fired = 0;
       for (var i = 0; i < 420; i++) {
         p.motion
-          ..x = fx + math.cos(face) * 380
-          ..y = fy + math.sin(face) * 380
+          ..x = fx + math.cos(face) * (game.map.forts.first.islandRadius + 200)
+          ..y = fy + math.sin(face) * (game.map.forts.first.islandRadius + 200)
           ..speed = 0
           ..pushX = 0
           ..pushY = 0;

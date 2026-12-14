@@ -47,6 +47,7 @@ import 'world/monster_lair.dart';
 import 'world/sea_gate.dart';
 import 'world/sea_life.dart';
 import 'world/treasure_component.dart';
+import '../art/island_art.dart' show IslandKind;
 import 'world/world_map.dart';
 
 /// The real-time naval combat game for one sortie in one region.
@@ -379,11 +380,14 @@ class ShipWreckGame extends FlameGame {
           break;
         }
       }
-      if (p.active[i] &&
-          p.progress(i) > 0.05 &&
-          map.obstacleAt(x, y, -8) != null) {
-        p.kill(i);
-        if (isOnScreen(x, y, 40)) fx.splash(x, y);
+      if (p.active[i] && p.progress(i) > 0.05) {
+        // Shot flies over a castle's low island, so the castle in the middle
+        // can be hit and can shoot out; every other island stops a ball.
+        final o = map.obstacleAt(x, y, -8);
+        if (o != null && o.kind != IslandKind.castle) {
+          p.kill(i);
+          if (isOnScreen(x, y, 40)) fx.splash(x, y);
+        }
       }
     }
   }
