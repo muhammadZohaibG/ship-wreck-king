@@ -47,7 +47,7 @@ class ProgressionManager {
   final CurrencyManager currency;
 
   static const int maxLevel = 30;
-  static const double repairCoinsPerHp = 0.35;
+  static const double repairCoinsPerHp = 0.7;
 
   /// Health the salvage crew restores after the ship sinks.
   static const double salvageFraction = 0.25;

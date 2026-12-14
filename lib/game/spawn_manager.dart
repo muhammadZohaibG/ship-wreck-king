@@ -8,6 +8,7 @@ import '../models/mission_definition.dart';
 import 'ai/enemy_ai_controller.dart';
 import 'ship_wreck_game.dart';
 import 'ships/enemy_ship.dart';
+import 'ships/sea_creatures.dart';
 import 'ships/sea_monster.dart';
 import 'world/world_map.dart';
 
@@ -34,10 +35,11 @@ class SpawnManager {
   int get _done => game.services.profile.missions.completedCount;
 
   /// Enemy strength from the captain's progress: 60% on the first voyage,
-  /// full strength after eight missions, a little more by the end.
+  /// full strength after eight missions, and on up to more than double by
+  /// the last missions, so the sea keeps up with a captain's upgraded ship.
   double get experience {
     final d = _done;
-    return d < 8 ? 0.6 + 0.05 * d : math.min(1.12, 1 + (d - 8) * 0.012);
+    return d < 8 ? 0.6 + 0.05 * d : math.min(2.2, 1 + (d - 8) * 0.014);
   }
 
   /// Ships near the harbour are weaker, those far out at sea tougher.
@@ -81,8 +83,16 @@ class SpawnManager {
   EnemyType? get _bountyType {
     final m = _mission;
     if (m == null || m.regionId != game.region.id) return null;
-    // Sea monsters keep to their lairs; they are never sent out as bounty.
-    if (m.enemyType == EnemyType.monster) return null;
+    if (m.objective == MissionObjective.captureCaptain) {
+      return EnemyType.captain;
+    }
+    // Monsters, dragons and castles keep to their own places; they are
+    // never sent out as bounty.
+    if (m.enemyType == EnemyType.monster ||
+        m.enemyType == EnemyType.dragon ||
+        m.enemyType == EnemyType.fortress) {
+      return null;
+    }
     return m.objective == MissionObjective.destroyType ? m.enemyType : null;
   }
 
@@ -138,8 +148,16 @@ class SpawnManager {
         (game.map.size >= 12000 ? 1 : 0) +
         (_bountyType != null ? 1 : 0) -
         (game.quality == 0 ? 1 : 0);
+    // A hunt for sharks or captains sends out a small pack of them.
+    final packed = _bountyType == EnemyType.shark
+        ? 3
+        : _bountyType == EnemyType.captain
+        ? 2
+        : 1;
     for (var i = 0; i < rogues; i++) {
-      squads.add(Squad(++_squadIds, Faction.rogue, size: 1));
+      squads.add(
+        Squad(++_squadIds, Faction.rogue, size: i == rogues - 1 ? packed : 1),
+      );
     }
     if (_harborRaid) {
       squads.add(Squad(++_squadIds, Faction.crimson, size: 3)..raid = true);
@@ -155,6 +173,76 @@ class SpawnManager {
       k.monster = _makeMonster(l);
       _keepers.add(k);
     }
+    // A castle on every fort site, and the dragon at its volcano.
+    for (final f in game.map.forts) {
+      _forts.add(_Post(f)..castle = _makeCastle(f));
+    }
+    final v = game.map.volcano;
+    if (v != null) _dragon = _makeDragon(v);
+  }
+
+  final List<_Post> _forts = [];
+  Dragon? _dragon;
+  double _dragonRespawn = 0;
+
+  Castle _makeCastle(Fort f) =>
+      _create(kFortress, f.x, f.y, faction: Faction.rogue) as Castle;
+
+  Dragon _makeDragon(Obstacle v) {
+    final e = _create(kDragon, v.x, v.y - 260, faction: Faction.monster);
+    return (e as Dragon)..bindHome(v.x, v.y);
+  }
+
+  bool get _huntingFort {
+    final m = _mission;
+    return m != null &&
+        m.objective == MissionObjective.destroyType &&
+        m.enemyType == EnemyType.fortress;
+  }
+
+  bool get _huntingDragon {
+    final m = _mission;
+    return m != null &&
+        m.objective == MissionObjective.destroyType &&
+        m.enemyType == EnemyType.dragon;
+  }
+
+  /// Castles are rebuilt and a slain dragon is replaced a while after
+  /// the fall, once nobody is near.
+  void _updateFixtures(double dt) {
+    final p = game.player.motion;
+    for (final f in _forts) {
+      final c = f.castle;
+      if (c != null && !c.isRemoved && c.alive) continue;
+      if (c != null) {
+        f.castle = null;
+        f.respawn = _huntingFort ? 80 : 240;
+      }
+      f.respawn -= dt;
+      if (f.respawn > 0) continue;
+      final dx = f.fort.x - p.x, dy = f.fort.y - p.y;
+      if (dx * dx + dy * dy < 1500 * 1500) {
+        f.respawn = 5;
+        continue;
+      }
+      f.castle = _makeCastle(f.fort);
+    }
+    final v = game.map.volcano;
+    final d = _dragon;
+    if (v == null) return;
+    if (d != null && !d.isRemoved && d.alive) return;
+    if (d != null) {
+      _dragon = null;
+      _dragonRespawn = _huntingDragon ? 90 : 240;
+    }
+    _dragonRespawn -= dt;
+    if (_dragonRespawn > 0) return;
+    final dx = v.x - p.x, dy = v.y - p.y;
+    if (dx * dx + dy * dy < 1800 * 1800) {
+      _dragonRespawn = 5;
+      return;
+    }
+    _dragon = _makeDragon(v);
   }
 
   SeaMonster _makeMonster(Lair l) {
@@ -186,6 +274,7 @@ class SpawnManager {
   void update(double dt) {
     elapsed += dt;
     _updateLairs(dt);
+    _updateFixtures(dt);
     _maybeSpawnBoss();
     _recycleRogues(dt);
     for (final sq in squads) {
@@ -216,6 +305,10 @@ class SpawnManager {
     EnemyType.elite => 3,
     EnemyType.titan => 4,
     EnemyType.monster => 3,
+    EnemyType.shark => 2,
+    EnemyType.captain => 3,
+    EnemyType.fortress => 3,
+    EnemyType.dragon => 5,
     EnemyType.boss => 5,
   };
 
@@ -317,6 +410,14 @@ class SpawnManager {
     return e;
   }
 
+  /// Puts one ship of [type] at (x, y) (for missions and tests).
+  EnemyShip spawnOf(EnemyType type, double x, double y) => _create(
+    enemyByType(type),
+    x,
+    y,
+    faction: type == EnemyType.dragon ? Faction.monster : Faction.rogue,
+  );
+
   /// A lone rogue near the player (also used by tests).
   EnemyShip? spawnRegular() {
     final sq = Squad(++_squadIds, Faction.rogue, size: 0);
@@ -354,7 +455,14 @@ class SpawnManager {
           ? 260
           : 700,
     );
-    final make = def.type == EnemyType.monster ? SeaMonster.new : EnemyShip.new;
+    final make = switch (def.type) {
+      EnemyType.monster => SeaMonster.new,
+      EnemyType.shark => Shark.new,
+      EnemyType.dragon => Dragon.new,
+      EnemyType.fortress => Castle.new,
+      EnemyType.captain => CaptainShip.new,
+      _ => EnemyShip.new,
+    };
     final e = make(
       def: def,
       ai: ai,
@@ -428,5 +536,14 @@ class _Keeper {
 
   final Lair lair;
   SeaMonster? monster;
+  double respawn = 0;
+}
+
+/// A coastal castle site and the time left before a fallen one is rebuilt.
+class _Post {
+  _Post(this.fort);
+
+  final Fort fort;
+  Castle? castle;
   double respawn = 0;
 }

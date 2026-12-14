@@ -274,8 +274,9 @@ void main() {
     });
 
     test('every boss comes after a cannon task and a ship task', () {
+      final met = <String>{};
       for (final b in kMissions.where(
-        (m) => m.objective == MissionObjective.defeatBoss,
+        (m) => m.objective == MissionObjective.defeatBoss && met.add(m.bossId!),
       )) {
         final i = kMissions.indexOf(b);
         expect(

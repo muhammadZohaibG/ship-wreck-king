@@ -197,7 +197,12 @@ void main() {
           'm13',
         ];
       final d = SaveService.decode(jsonEncode(old))!;
-      expect(d.completedMissions, {for (final m in kMissions) m.id});
+      // Only the missions that existed then; those added after the crown are
+      // still to be played.
+      expect(d.completedMissions, {
+        for (final m in kMissions)
+          if (m.order <= 69) m.id,
+      });
     });
 
     test('sanitize repairs impossible cross references', () {

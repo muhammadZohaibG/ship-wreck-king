@@ -534,6 +534,10 @@ class EnemyShip extends ShipComponent {
         EnemyType.elite => 5,
         EnemyType.titan => 9,
         EnemyType.monster => 6,
+        EnemyType.shark => 3,
+        EnemyType.dragon => 14,
+        EnemyType.fortress => 8,
+        EnemyType.captain => 6,
         EnemyType.boss => 10,
       } +
       game.region.index * 2;

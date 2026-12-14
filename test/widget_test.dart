@@ -250,7 +250,7 @@ void main() {
     expect(find.text('Swift Corsair'), findsWidgets);
     // The corsair needs captain level 3: buying is refused.
     final coins = s.profile.data.coins;
-    await tester.tap(find.text('600').last);
+    await tester.tap(find.text('3,600').last);
     await tester.pump(const Duration(milliseconds: 300));
     expect(s.profile.data.coins, coins);
     expect(s.profile.data.ownedShips, {'skiff'});

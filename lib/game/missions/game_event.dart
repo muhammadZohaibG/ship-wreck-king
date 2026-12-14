@@ -11,6 +11,8 @@ enum GameEventType {
   raceWon,
   allyMet,
   cargoDelivered,
+  captainTaken,
+  captainRescued,
 }
 
 /// Something that happened in play which missions may care about.
@@ -56,6 +58,12 @@ class GameEvent {
 
   factory GameEvent.cargoDelivered() =>
       const GameEvent._(GameEventType.cargoDelivered);
+
+  factory GameEvent.captainTaken() =>
+      const GameEvent._(GameEventType.captainTaken);
+
+  factory GameEvent.captainRescued() =>
+      const GameEvent._(GameEventType.captainRescued);
 
   final LandmarkKind? landmark;
   final GameEventType type;

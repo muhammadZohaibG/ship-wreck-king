@@ -169,7 +169,32 @@ final EnemyDefinition kEnvoy = EnemyDefinition(
   ),
 );
 
-/// Runs the ally and cargo missions: puts the allied ship, the cargo crate
+/// The captured captain's ship, held at anchor by the pirates.
+final EnemyDefinition kPrisoner = EnemyDefinition(
+  id: 'prisoner',
+  type: EnemyType.guard,
+  name: 'Captured Ship',
+  health: 400,
+  speed: 0,
+  acceleration: 0,
+  turnRate: 0,
+  armor: 0,
+  damage: 0,
+  reloadSeconds: 99,
+  projectileSpeed: 0,
+  range: 0,
+  detectionRadius: 0,
+  coinReward: 0,
+  xpReward: 0,
+  gunLayout: GunLayout.broadside,
+  style: kGuardFrigate.style.recolor(
+    sail: const Color(0xFF6B6B6B),
+    sailTrim: const Color(0xFFB0332A),
+    flag: const Color(0xFFB0332A),
+  ),
+);
+
+/// Runs the ally, rescue and cargo missions: puts the allied ship, the cargo crate
 /// and the drop ring out at sea, scatters storms, a whirlpool and pirates
 /// along the way, and notices when the player gets there. Only while that
 /// kind of mission is current.
@@ -180,6 +205,13 @@ class MissionSites {
   final math.Random _rnd = math.Random();
 
   AllyEnvoy? envoy;
+
+  /// The pirates holding the prisoner, and how long the chains have been
+  /// worked on.
+  final List<EnemyShip> _guards = [];
+  int _guardCount = 0;
+  double _freeing = 0, _warn = 0;
+  bool _reinforced = false;
   SiteMarker? _envoyRing;
   CargoCrate? _crate;
   SiteMarker? _dropRing;
@@ -244,7 +276,8 @@ class MissionSites {
   void update(double dt) {
     final ally = _is(MissionObjective.meetAlly);
     final cargo = _is(MissionObjective.deliverCargo);
-    if (!ally && !cargo) {
+    final rescue = _is(MissionObjective.rescueCaptain);
+    if (!ally && !cargo && !rescue) {
       if (envoy != null || _depot != null) _clear();
       return;
     }
@@ -265,6 +298,8 @@ class MissionSites {
     }
     if (ally) {
       _updateAlly(dt);
+    } else if (rescue) {
+      _updateRescue(dt);
     } else {
       _updateCargo(dt);
     }
@@ -325,6 +360,129 @@ class MissionSites {
     _addHazards(map.spawnX, map.spawnY, at.$1, at.$2);
     game.hud.banner.value = BannerInfo(
       'An ally waits far out at sea. Follow the arrow!',
+    );
+  }
+
+  // -------------------------------------------------------------- rescue
+
+  /// Guards of the right strength for the sea.
+  EnemyType _guardType(int k) {
+    final r = game.region.index;
+    if (r >= 5) return k.isEven ? EnemyType.elite : EnemyType.heavy;
+    if (r >= 3) return k.isEven ? EnemyType.heavy : EnemyType.raider;
+    return k.isEven ? EnemyType.raider : EnemyType.scout;
+  }
+
+  void _updateRescue(double dt) {
+    _warn -= dt;
+    if (envoy == null) {
+      _wait -= dt;
+      if (_wait <= 0) _placePrison();
+      return;
+    }
+    _guards.removeWhere((g) => !g.alive || g.isRemoved);
+    final p = game.player.motion;
+    final e = envoy!.motion;
+    final near = _dist(p.x, p.y, e.x, e.y);
+    // When half the guards are gone, more come out of the mist.
+    if (!_reinforced && near < 900 && _guards.length * 2 <= _guardCount) {
+      _reinforced = true;
+      _spawnGuards(Offset(e.x, e.y), 3, 360);
+      game.hud.banner.value = BannerInfo(
+        'More pirates are coming to guard the prisoner!',
+        danger: true,
+      );
+    }
+    if (near > SiteMarker.radius * 1.3) {
+      _freeing = math.max(0, _freeing - dt);
+      return;
+    }
+    if (_guards.isNotEmpty) {
+      _freeing = 0;
+      if (_warn <= 0) {
+        _warn = 6;
+        game.hud.banner.value = BannerInfo(
+          'The chains hold! Sink the guards first (${_guards.length} left).',
+          danger: true,
+        );
+      }
+      return;
+    }
+    _freeing += dt;
+    if (_freeing >= 2.5) {
+      game.hud.banner.value = BannerInfo(
+        'The chains are cut! Your captain is free. Well sailed!',
+      );
+      _clear(keepMission: true);
+      game.onCaptainRescued();
+    } else if (_warn <= 0) {
+      _warn = 2;
+      game.hud.banner.value = BannerInfo('Cutting the chains... hold still!');
+    }
+  }
+
+  void _spawnGuards(Offset at, int n, double spread) {
+    for (var k = 0; k < n; k++) {
+      final spot = game.map.randomOpenPoint(
+        _rnd,
+        at.dx,
+        at.dy,
+        120,
+        spread,
+        pad: 90,
+      );
+      if (spot == null) continue;
+      final ship = game.spawner.spawnAmbush(
+        spot.$1,
+        spot.$2,
+        type: _guardType(k + _guards.length),
+      );
+      if (ship != null) _guards.add(ship);
+    }
+    _guardCount = math.max(_guardCount, _guards.length);
+  }
+
+  void _placePrison() {
+    final map = game.map;
+    final rnd = math.Random(game.region.seed * 23 + 5);
+    final at = map.randomOpenPoint(
+      rnd,
+      map.portX,
+      map.portY,
+      map.size * 0.3,
+      map.size * 0.4,
+      pad: 260,
+      tries: 400,
+    );
+    if (at == null) {
+      _wait = 3;
+      return;
+    }
+    final ship = AllyEnvoy(
+      def: kPrisoner,
+      ai: EnemyAiController(
+        def: kPrisoner,
+        homeX: at.$1,
+        homeY: at.$2,
+        map: map,
+        random: _rnd,
+      )..markDestroyed(),
+      x: at.$1,
+      y: at.$2,
+      heading: _rnd.nextDouble() * math.pi * 2,
+      uid: game.nextUid(),
+    );
+    envoy = ship;
+    game.addEnemy(ship);
+    _envoyRing = SiteMarker(at.$1, at.$2, const Color(0xFFE53935));
+    game.sea.add(_envoyRing!);
+    _guards.clear();
+    _reinforced = false;
+    _spawnGuards(Offset(at.$1, at.$2), 5 + game.region.index ~/ 2, 420);
+    _addHazards(map.spawnX, map.spawnY, at.$1, at.$2);
+    game.hud.banner.value = BannerInfo(
+      'Your captain is held prisoner far out at sea! Sink the guards, then free him.',
+      danger: true,
     );
   }
 
@@ -578,6 +736,10 @@ class MissionSites {
     envoy = null;
     _envoyRing?.removeFromParent();
     _envoyRing = null;
+    _guards.clear();
+    _guardCount = 0;
+    _freeing = 0;
+    _reinforced = false;
     _crate?.removeFromParent();
     _crate = null;
     _dropRing?.removeFromParent();

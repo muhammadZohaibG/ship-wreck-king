@@ -37,6 +37,12 @@ enum MissionObjective {
   /// Collect cargo at one harbour and drop it at another, with pirates in
   /// the way.
   deliverCargo,
+
+  /// Beat enemy captains until they give up, then take them prisoner.
+  captureCaptain,
+
+  /// Free a captured captain from the ships that hold him.
+  rescueCaptain,
 }
 
 enum LandmarkKind { volcano, whales, rareTreasure }

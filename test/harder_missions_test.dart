@@ -36,7 +36,7 @@ Future<ShipWreckGame> start(WidgetTester tester, String regionId) async {
 
 void main() {
   test('the missions form one unbroken chain, in order', () {
-    expect(kMissions.length, 69);
+    expect(kMissions.length, 100);
     for (var i = 0; i < kMissions.length; i++) {
       expect(kMissions[i].order, i + 1, reason: kMissions[i].id);
       expect(
@@ -45,7 +45,8 @@ void main() {
         reason: kMissions[i].id,
       );
     }
-    expect(kMissions.last.id, 'm13', reason: 'the crown is still the end');
+    expect(missionById('m13')!.order, 69, reason: 'the crown ends the story');
+    expect(kMissions.last.id, 'm100', reason: 'the Emperor returns last');
   });
 
   test('every sea has new missions, and the hard kinds are all there', () {

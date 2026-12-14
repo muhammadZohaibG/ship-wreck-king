@@ -38,6 +38,7 @@ import 'missions/game_event.dart';
 import 'missions/mission_manager.dart';
 import 'ships/enemy_ship.dart';
 import 'ships/player_ship.dart';
+import 'ships/sea_creatures.dart';
 import 'ships/ship_component.dart';
 import 'spawn_manager.dart';
 import 'world/island_component.dart';
@@ -578,7 +579,10 @@ class ShipWreckGame extends FlameGame {
 
   /// Coins a sunk ship is worth in this region.
   int lootValue(EnemyDefinition def) =>
-      (def.coinReward * (1 + 0.35 * region.index)).round();
+      (def.coinReward *
+              (1 + 0.35 * region.index) *
+              (1 + (spawner.experience - 1).clamp(0.0, 2.0) * 0.7))
+          .round();
 
   /// Coins paid at once when the player sinks a ship; the rest of its
   /// treasure floats in the wreck, waiting to be collected.
@@ -868,6 +872,61 @@ class ShipWreckGame extends FlameGame {
     audio.playSfx(Sfx.victory);
     final done = services.profile.dispatch(
       GameEvent.cargoDelivered(),
+      save: false,
+    );
+    services.profile.commit();
+    _handleCompletions(done);
+  }
+
+  /// An enemy captain has been beaten and strikes his colours.
+  void onCaptainBeaten(CaptainShip c) {
+    audio.playSfx(Sfx.warning);
+    hud.banner.value = BannerInfo(
+      'The captain surrenders! Sail alongside him to take him prisoner, before he escapes!',
+    );
+    _floating(
+      'Surrender!',
+      c.motion.x,
+      c.motion.y - 40,
+      const Color(0xFFFFFFFF),
+      20,
+    );
+  }
+
+  /// The player's crew boarded the beaten captain and took him prisoner.
+  void onCaptainTaken(CaptainShip c) {
+    final x = c.motion.x, y = c.motion.y;
+    _sunk.add(c.uid);
+    c.removeFromParent();
+    fx.coinBurst(x, y, count: 18);
+    audio.playSfx(Sfx.victory);
+    services.vibrate();
+    final got = rewards.rewardEnemyKill(
+      c.uid,
+      coins: bountyFor(c.def) * 2,
+      xp: c.def.xpReward,
+    );
+    if (got != null) {
+      _floating(
+        'Captain captured! +$got',
+        x,
+        y - 30,
+        const Color(0xFFFFD54F),
+        22,
+      );
+    }
+    final profile = services.profile;
+    profile.data.totalKills++;
+    final done = profile.dispatch(GameEvent.captainTaken(), save: false);
+    profile.commit();
+    _handleCompletions(done);
+  }
+
+  /// The captured captain was set free.
+  void onCaptainRescued() {
+    audio.playSfx(Sfx.victory);
+    final done = services.profile.dispatch(
+      GameEvent.captainRescued(),
       save: false,
     );
     services.profile.commit();

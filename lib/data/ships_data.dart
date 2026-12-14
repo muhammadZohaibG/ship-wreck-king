@@ -41,7 +41,7 @@ const List<ShipDefinition> kShips = [
     baseArmor: 5,
     damageMultiplier: 1.05,
     extraCannons: 0,
-    unlockCost: 600,
+    unlockCost: 3600,
     requiredLevel: 3,
     slots: {Mount.front: 1, Mount.left: 1, Mount.right: 1},
     style: ShipStyle(
@@ -68,7 +68,7 @@ const List<ShipDefinition> kShips = [
     baseArmor: 12,
     damageMultiplier: 1.15,
     extraCannons: 1,
-    unlockCost: 1500,
+    unlockCost: 9000,
     requiredLevel: 5,
     slots: {Mount.front: 1, Mount.back: 1, Mount.left: 2, Mount.right: 2},
     style: ShipStyle(
@@ -96,7 +96,7 @@ const List<ShipDefinition> kShips = [
     baseArmor: 30,
     damageMultiplier: 1.1,
     extraCannons: 1,
-    unlockCost: 3000,
+    unlockCost: 18000,
     requiredLevel: 7,
     slots: {Mount.front: 1, Mount.back: 1, Mount.left: 2, Mount.right: 2},
     style: ShipStyle(
@@ -125,7 +125,7 @@ const List<ShipDefinition> kShips = [
     baseArmor: 20,
     damageMultiplier: 1.5,
     extraCannons: 1,
-    unlockCost: 5200,
+    unlockCost: 31200,
     requiredLevel: 9,
     slots: {Mount.front: 2, Mount.back: 1, Mount.left: 2, Mount.right: 2},
     style: ShipStyle(
@@ -154,7 +154,7 @@ const List<ShipDefinition> kShips = [
     baseArmor: 35,
     damageMultiplier: 1.8,
     extraCannons: 2,
-    unlockCost: 9000,
+    unlockCost: 54000,
     requiredLevel: 11,
     requiredMissionId: 'm12',
     slots: {Mount.front: 2, Mount.back: 2, Mount.left: 2, Mount.right: 2},

@@ -26,7 +26,7 @@ const kHull = UpgradeTrack(
   name: 'Reinforced Hull',
   description: '+15% max health per level',
   maxLevel: 6,
-  baseCost: 80,
+  baseCost: 320,
   group: UpgradeGroup.hull,
 );
 const kArmor = UpgradeTrack(
@@ -34,7 +34,7 @@ const kArmor = UpgradeTrack(
   name: 'Armor Plating',
   description: '+5 armor per level (less damage taken)',
   maxLevel: 6,
-  baseCost: 90,
+  baseCost: 360,
   group: UpgradeGroup.hull,
 );
 const kSails = UpgradeTrack(
@@ -42,7 +42,7 @@ const kSails = UpgradeTrack(
   name: 'Sails',
   description: '+7% speed and +10% acceleration per level',
   maxLevel: 5,
-  baseCost: 70,
+  baseCost: 280,
   group: UpgradeGroup.speed,
 );
 const kRudder = UpgradeTrack(
@@ -50,7 +50,7 @@ const kRudder = UpgradeTrack(
   name: 'Rudder',
   description: '+8% turning per level',
   maxLevel: 5,
-  baseCost: 60,
+  baseCost: 240,
   group: UpgradeGroup.speed,
 );
 const kGunnery = UpgradeTrack(
@@ -58,7 +58,7 @@ const kGunnery = UpgradeTrack(
   name: 'Gunnery Training',
   description: '+8% cannon damage and +5% shot speed per level',
   maxLevel: 6,
-  baseCost: 100,
+  baseCost: 400,
   group: UpgradeGroup.cannon,
 );
 const kGunDeck = UpgradeTrack(
@@ -66,7 +66,7 @@ const kGunDeck = UpgradeTrack(
   name: 'Extra Cannons',
   description: '+1 cannonball per side cannon per level',
   maxLevel: 2,
-  baseCost: 450,
+  baseCost: 1800,
   group: UpgradeGroup.cannon,
 );
 
@@ -84,7 +84,7 @@ const kWeaponDamage = UpgradeTrack(
   name: 'Damage',
   description: '+10% damage per level',
   maxLevel: 5,
-  baseCost: 70,
+  baseCost: 280,
   group: UpgradeGroup.weapon,
 );
 const kWeaponReload = UpgradeTrack(
@@ -92,7 +92,7 @@ const kWeaponReload = UpgradeTrack(
   name: 'Reload',
   description: '−7% reload time per level',
   maxLevel: 5,
-  baseCost: 70,
+  baseCost: 280,
   group: UpgradeGroup.weapon,
 );
 const kWeaponRange = UpgradeTrack(
@@ -100,7 +100,7 @@ const kWeaponRange = UpgradeTrack(
   name: 'Range',
   description: '+6% range per level',
   maxLevel: 5,
-  baseCost: 60,
+  baseCost: 240,
   group: UpgradeGroup.weapon,
 );
 

@@ -172,6 +172,20 @@ const List<StoryChapter> kChapters = [
     69,
     'Beat the Sea Emperor. Become king.',
   ),
+  StoryChapter(
+    'The Emperor\'s Captains',
+    'kings_ocean',
+    70,
+    85,
+    'The crown fleet is not beaten yet. Castles, sharks, a dragon.',
+  ),
+  StoryChapter(
+    'The Emperor Returns',
+    'kings_ocean',
+    86,
+    100,
+    'Free your friends. Face the Emperor once more.',
+  ),
 ];
 
 const List<StoryBeat> kStoryBeats = [
@@ -559,6 +573,132 @@ const List<StoryBeat> kStoryBeats = [
     ),
     StoryPage(
       'The wrecks bow to {name}. The seas are free again. And they have a new king.',
+      StoryScene.crown,
+    ),
+    StoryPage('{name}, the Ship Wreck King.', StoryScene.title),
+  ]),
+  // --------------------------------------- 9. The Emperor's Captains
+  StoryBeat(
+    'c9_start',
+    'After the Crown',
+    StoryTrigger.reach,
+    70,
+    showTask: true,
+    [
+      StoryPage(
+        'The Emperor is gone. But his captains are not. They hold the castles and the coasts.',
+        StoryScene.kings,
+      ),
+      StoryPage(
+        'A king must keep the sea safe, {name}. Beat each captain. Take them prisoner.',
+        StoryScene.oldSalt,
+        speaker: kOldSalt,
+      ),
+    ],
+  ),
+  StoryBeat(
+    'c9_dragon',
+    'The Ember Dragon',
+    StoryTrigger.reach,
+    74,
+    showTask: true,
+    [
+      StoryPage(
+        'The forge fires woke something old. A dragon lives by the volcano now.',
+        StoryScene.volcano,
+      ),
+      StoryPage(
+        'Watch for the glow in its mouth. Then the fire comes. Move fast, {name}!',
+        StoryScene.oldSalt,
+        speaker: kOldSalt,
+      ),
+    ],
+  ),
+  StoryBeat(
+    'c9_taken',
+    'Old Salt Is Taken',
+    StoryTrigger.reach,
+    77,
+    showTask: true,
+    [
+      StoryPage(
+        'A message comes in the night. Old Salt\'s ship has been caught by pirates!',
+        StoryScene.storm,
+      ),
+      StoryPage(
+        'He taught you everything. Now it is your turn to save him.',
+        StoryScene.wreck,
+      ),
+    ],
+  ),
+  StoryBeat('c9_freed', 'The Chains Break', StoryTrigger.done, 77, [
+    StoryPage(
+      'The chains fall into the sea. Old Salt grins. "Took you long enough, {name}."',
+      StoryScene.oldSalt,
+      speaker: kOldSalt,
+    ),
+  ]),
+  // --------------------------------------- 10. The Emperor Returns
+  StoryBeat(
+    'c10_start',
+    'A Darker Wind',
+    StoryTrigger.reach,
+    86,
+    showTask: true,
+    [
+      StoryPage(
+        'Old enemies rise again. The Black Storm. The Magma Admiral. They are stronger now.',
+        StoryScene.storm,
+      ),
+      StoryPage(
+        'The sea is harder every day. Upgrade your ship. Be ready.',
+        StoryScene.oldSalt,
+        speaker: kOldSalt,
+      ),
+    ],
+  ),
+  StoryBeat(
+    'c10_prison',
+    'The Prison Galleon',
+    StoryTrigger.reach,
+    88,
+    showTask: true,
+    [
+      StoryPage(
+        'The Admiral of the Harbour Guard is held on a prison ship. Heavy chains. Many guards.',
+        StoryScene.burningPort,
+      ),
+    ],
+  ),
+  StoryBeat(
+    'c10_last',
+    'He Is Not Dead',
+    StoryTrigger.reach,
+    100,
+    showTask: true,
+    [
+      StoryPage(
+        'A black sail on the horizon. A bigger ship than before. The Sea Emperor is alive!',
+        StoryScene.kings,
+      ),
+      StoryPage(
+        'End it, {name}. Everything you have. One last time.',
+        StoryScene.oldSalt,
+        speaker: kOldSalt,
+      ),
+    ],
+  ),
+  StoryBeat('c10_end', 'Peace at Last', StoryTrigger.done, 100, [
+    StoryPage(
+      'The Emperor\'s second flagship goes down. The captains lay down their swords.',
+      StoryScene.kings,
+    ),
+    StoryPage(
+      'The dragon sleeps. The castles are quiet. The sharks swim free.',
+      StoryScene.volcano,
+    ),
+    StoryPage(
+      'For the first time, the whole sea is at peace. {name}, King of the Sea, forever.',
       StoryScene.crown,
     ),
     StoryPage('{name}, the Ship Wreck King.', StoryScene.title),

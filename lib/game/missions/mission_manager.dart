@@ -161,6 +161,10 @@ class MissionManager {
         return e.type == GameEventType.allyMet ? 1 : 0;
       case MissionObjective.deliverCargo:
         return e.type == GameEventType.cargoDelivered ? 1 : 0;
+      case MissionObjective.captureCaptain:
+        return e.type == GameEventType.captainTaken ? 1 : 0;
+      case MissionObjective.rescueCaptain:
+        return e.type == GameEventType.captainRescued ? 1 : 0;
       case MissionObjective.defeatBoss:
         return e.type == GameEventType.enemyDestroyed && e.bossId == m.bossId
             ? 1

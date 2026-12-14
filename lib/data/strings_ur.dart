@@ -697,6 +697,133 @@ const Map<String, String> kUrduStrings = {
   'Kraken': 'کریکن',
   'Your ship is badly damaged! Repair it at the Dockyard before you sail?': 'آپ کا جہاز بری طرح ٹوٹا ہوا ہے! سفر سے پہلے ڈاک یارڈ میں اس کی مرمت کریں؟',
   'Sail anyway': 'پھر بھی روانہ ہوں',
+  "The Emperor's Captain": "شہنشاہ کا کپتان",
+  'Beat an enemy captain until he gives up, then take him prisoner.':
+      "دشمن کپتان کو اتنا مارو کہ وہ ہار مان لے، پھر اسے قیدی بنا لو۔",
+  'Enemy captains sail gold-trimmed ships with black sails. Hit one hard until he raises a white flag, then sail right alongside him for a few seconds to take him prisoner. Be quick: he escapes after thirty seconds.': "دشمن کپتان سنہری سجاوٹ اور کالے بادبانوں والے جہاز چلاتے ہیں۔ ایک کو اتنا مارو کہ وہ سفید جھنڈا لہرا دے، پھر چند سیکنڈ اس کے ساتھ ساتھ چلو تاکہ اسے قیدی بنا سکو۔ جلدی کرو: وہ تیس سیکنڈ بعد بھاگ جاتا ہے۔",
+  'Break the Crown Forts': "تاج کے قلعے توڑو",
+  "Destroy two coastal castles in King's Ocean.":
+      "کنگز اوشن میں ساحل کے دو قلعے تباہ کرو۔",
+  'Castles stand on the shores of islands and fire cannons at every ship in range. Fight from the edge of their range, keep moving so their shots miss, and fire every cannon that faces the walls. Repair at the harbour between fights.': "قلعے جزیروں کے ساحل پر کھڑے ہیں اور حد میں آنے والے ہر جہاز پر توپیں چلاتے ہیں۔ ان کی حد کے کنارے سے لڑو، حرکت میں رہو تاکہ ان کے گولے خطا جائیں، اور دیواروں کی طرف رخ کرنے والی ہر توپ سے فائر کرو۔ لڑائیوں کے بیچ بندرگاہ پر مرمت کرو۔",
+  'Shark Hunt': "شارک کا شکار",
+  'Hunt six sharks in the Volcano Isles.':
+      "آتش فشاں جزائر میں چھ شارک مچھلیوں کا شکار کرو۔",
+  'A fin on the water means a shark. It circles your ship, then dashes in to bite. Keep your cannons turned toward it and fire when it dashes. Sharks are fast but weak, so a few hits will finish them.': "پانی پر پَر نظر آئے تو سمجھ لو شارک ہے۔ وہ تمہارے جہاز کے گرد چکر لگاتی ہے، پھر جھپٹ کر کاٹتی ہے۔ اپنی توپوں کا رخ اس کی طرف رکھو اور جھپٹتے وقت فائر کرو۔ شارک تیز مگر کمزور ہوتی ہے، چند گولے اسے ختم کر دیتے ہیں۔",
+  'Scale Mail': "فولادی زرہ",
+  'Upgrade your ship to face the dragon.':
+      "اژدہا کا سامنا کرنے کے لیے اپنے جہاز کو اپ گریڈ کرو۔",
+  'Open the Dockyard and upgrade your ship: Reinforced Hull, Armor Plating, Sails and Rudder. The bar counts every ship upgrade level you own. Fire hurts through armour, so a strong hull matters most.': "ڈاک یارڈ کھولو اور اپنے جہاز کو اپ گریڈ کرو: مضبوط ڈھانچا، زرہ، بادبان اور پتوار۔ پٹی تمہارے جہاز کے ہر اپ گریڈ درجے کو گنتی ہے۔ آگ زرہ کے آر پار بھی جلاتی ہے، اس لیے مضبوط ڈھانچا سب سے اہم ہے۔",
+  'The Ember Dragon': "آتشیں اژدہا",
+  'Slay the dragon that lives by the volcano.':
+      "آتش فشاں کے پاس رہنے والے اژدہے کو ہلاک کرو۔",
+  'The dragon circles the smoking volcano. When it glows, a fan of fire is coming: sail sideways out of it. When red rings appear on the water, burning rocks will fall there, so leave the rings. Fire every cannon at it between attacks. It heals if you leave it alone.': "اژدہا دھواں اڑاتے آتش فشاں کے گرد چکر لگاتا ہے۔ جب وہ دہکنے لگے تو آگ کی بوچھاڑ آ رہی ہے: ایک طرف ہو کر اس سے نکل جاؤ۔ جب پانی پر سرخ دائرے بنیں تو وہاں جلتے پتھر گریں گے، دائروں سے دور ہو جاؤ۔ حملوں کے بیچ اس پر ہر توپ سے فائر کرو۔ اکیلا چھوڑو گے تو وہ ٹھیک ہو جاتا ہے۔",
+  "The Dragon's Hoard": "اژدہے کا خزانہ",
+  'Find two rare chests the dragon guarded.':
+      "اژدہے کے پہرے والے دو نایاب صندوق ڈھونڈو۔",
+  'Rare chests lie far out in the dark corners of the sea. Follow the faint gold glow on the radar, and watch out for pirates and whirlpools on the way.': "نایاب صندوق سمندر کے دور اندھیرے کونوں میں پڑے ہیں۔ ریڈار پر ہلکی سنہری چمک کے پیچھے چلو، اور راستے میں قزاقوں اور بھنوروں سے ہوشیار رہو۔",
+  'Smuggler Captains': "سمگلر کپتان",
+  "Take two enemy captains prisoner in the Smuggler's Strait.":
+      "سمگلرز اسٹریٹ میں دو دشمن کپتانوں کو قیدی بناؤ۔",
+  'Captains fight harder than ordinary ships. Keep your side guns facing them and move so they cannot line up a broadside. When the white flag goes up, stay beside the ship until the green bar fills.': "کپتان عام جہازوں سے زیادہ سخت لڑتے ہیں۔ اپنی پہلو کی توپیں ان کی طرف رکھو اور حرکت کرتے رہو تاکہ وہ تم پر پہلو سے فائر نہ کر سکیں۔ سفید جھنڈا لہرائے تو جہاز کے ساتھ رہو جب تک سبز پٹی بھر نہ جائے۔",
+  'Old Salt in Chains': "زنجیروں میں اولڈ سالٹ",
+  'Old Salt has been captured! Sink his guards and set him free.':
+      "اولڈ سالٹ پکڑا گیا ہے! اس کے پہرے داروں کو ڈبو کر اسے آزاد کراؤ۔",
+  "Old Salt's ship is held far out at sea by a ring of pirates. Sink every guard first. More pirates arrive when half are gone. Then sail into the red ring and hold still until the chains are cut.": "اولڈ سالٹ کا جہاز سمندر میں دور قزاقوں کے گھیرے میں قید ہے۔ پہلے ہر پہرے دار کو ڈبو دو۔ آدھے ختم ہوں تو اور قزاق آ جاتے ہیں۔ پھر سرخ دائرے میں جا کر ساکن ٹھہرو جب تک زنجیریں کٹ نہ جائیں۔",
+  'The Strait Bastions': "آبنائے کے برج",
+  "Destroy three castles guarding the Smuggler's Strait.":
+      "سمگلرز اسٹریٹ کی حفاظت کرنے والے تین قلعے تباہ کرو۔",
+  "The castles' cannons can reach far. Come in from the side so only a few of them can aim at you, circle a castle and fire every cannon. Rest at a harbour when your hull is low.": "قلعوں کی توپیں دور تک مار کرتی ہیں۔ پہلو سے آؤ تاکہ کم توپیں تم پر نشانہ لگا سکیں، قلعے کے گرد چکر لگاؤ اور ہر توپ سے فائر کرو۔ جہاز کمزور ہو تو بندرگاہ پر آرام کرو۔",
+  'Royal Cargo Run': "شاہی سامان کی ترسیل",
+  'Carry a royal cargo through the Coral Reefs.':
+      "مرجانی چٹانوں کے بیچ سے شاہی سامان پہنچاؤ۔",
+  'Load the crate, round every orange buoy, then reach the green ring. Pirates and sharks hunt the heavy ship. Every hit damages the cargo, so keep moving and use the reefs to hide.': "صندوق لادو، ہر نارنجی بوئے کا چکر لگاؤ، پھر سبز دائرے تک پہنچو۔ بھاری جہاز کا شکار کرنے قزاق اور شارک آتے ہیں۔ ہر ضرب سامان کو نقصان پہنچاتی ہے، اس لیے چلتے رہو اور چٹانوں کی اوٹ لو۔",
+  'The Reef Regatta': "مرجانی ریگاٹا",
+  'Win two races against allied racers in the Coral Reefs.':
+      "مرجانی چٹانوں میں اتحادی ریسروں کے خلاف دو ریسیں جیتو۔",
+  'Follow the arrow to each flag and cross it first. Mines and whirlpools float along the course, and the racers are quick. Take the straight line, but not through the reefs.': "تیر کے پیچھے ہر جھنڈے تک جاؤ اور سب سے پہلے پار کرو۔ راستے میں بارودی گولے اور بھنور تیرتے ہیں، اور ریسر تیز ہیں۔ سیدھا راستہ لو، مگر چٹانوں کے بیچ سے نہیں۔",
+  'Shark Frenzy': "شارکوں کا جنون",
+  'Hunt ten sharks in the Coral Reefs.':
+      "مرجانی چٹانوں میں دس شارک مچھلیوں کا شکار کرو۔",
+  'Sharks come in packs here. Do not stand still: sail in a wide circle and shoot the ones that dash at you. Chain shot and rapid cannons work well against fast targets.': "یہاں شارک ٹولیوں میں آتی ہیں۔ ایک جگہ مت ٹھہرو: بڑے دائرے میں چلو اور جھپٹنے والی کو مارو۔ تیز نشانوں پر چین شاٹ اور تیز توپیں اچھی رہتی ہیں۔",
+  'The Tyrant Returns': "طاقتور واپسی",
+  'The Reef Tyrant is back, stronger than before. Sink him again.':
+      "ریف ٹائرنٹ پہلے سے طاقتور ہو کر لوٹ آیا ہے۔ اسے پھر ڈبو دو۔",
+  'The Reef Tyrant has rebuilt his fleet and grown stronger. Sink a couple of ships in the Coral Reefs to call him out. Keep moving, stay out of his broadside, and repair at the harbour before the fight.': "ریف ٹائرنٹ نے اپنا بیڑا دوبارہ بنا لیا ہے اور پہلے سے طاقتور ہے۔ اسے بلانے کے لیے مرجانی چٹانوں میں چند جہاز ڈبو دو۔ حرکت میں رہو، اس کے پہلو کی توپوں سے دور رہو، اور لڑائی سے پہلے بندرگاہ پر مرمت کرو۔",
+  'Kraken Slayer': "کریکن کا قاتل",
+  'Slay two krakens in the Forbidden Islands.':
+      "ممنوعہ جزائر میں دو کریکن ہلاک کرو۔",
+  'Each kraken guards its own lair, and a slain kraken returns after a while. The sea is stronger now, so its tentacles hit harder. Dodge the red circles and fire every cannon that faces it.': "ہر کریکن اپنے ٹھکانے کی حفاظت کرتا ہے، اور مارا گیا کریکن کچھ دیر بعد لوٹ آتا ہے۔ اب سمندر زیادہ طاقتور ہے، اس لیے اس کے بازو زیادہ زور سے لگتے ہیں۔ سرخ دائروں سے بچو اور اس کی طرف رخ کرنے والی ہر توپ سے فائر کرو۔",
+  'Ghost Captains': "بھوت کپتان",
+  'Take three enemy captains prisoner in the Forbidden Islands.':
+      "ممنوعہ جزائر میں تین دشمن کپتانوں کو قیدی بناؤ۔",
+  'Fog hides the captains until they are close. Watch the radar for red dots, beat each one down, then board him before he slips away.': "دھند کپتانوں کو قریب آنے تک چھپائے رکھتی ہے۔ ریڈار پر سرخ نقطوں پر نظر رکھو، ہر ایک کو مارو، پھر اس کے نکل جانے سے پہلے اس پر سوار ہو جاؤ۔",
+  'Cannons of Legend': "داستانی توپیں",
+  'Upgrade your cannons to face the Black Storm.':
+      "بلیک اسٹورم کا سامنا کرنے کے لیے اپنی توپوں کو اپ گریڈ کرو۔",
+  'Black Storm Rising': "بلیک اسٹورم کی واپسی",
+  'The Black Storm sails again, in a fiercer gale. Sink him.':
+      "بلیک اسٹورم تیز آندھی میں پھر آ گیا ہے۔ اسے ڈبو دو۔",
+  'The Storm Captain is back with a stronger fleet. Sink a few ships to bring him out, keep moving in the wind and fire every mount that faces him.': "طوفان کا کپتان زیادہ طاقتور بیڑے کے ساتھ لوٹ آیا ہے۔ اسے باہر بلانے کے لیے چند جہاز ڈبو دو، ہوا میں حرکت کرتے رہو اور اس کی طرف رخ کرنے والی ہر توپ سے فائر کرو۔",
+  'Storm Citadels': "طوفانی قلعے",
+  'Destroy three castles in the Stormy Waters.':
+      "طوفانی پانی میں تین قلعے تباہ کرو۔",
+  'Waves make aiming harder, for you and for them. Fire from the side of the wind, and finish a castle quickly before others join in.': "لہریں نشانہ لگانا مشکل بنا دیتی ہیں، تمہارے لیے بھی اور ان کے لیے بھی۔ ہوا کی طرف والے پہلو سے فائر کرو، اور دوسرے قلعے شامل ہونے سے پہلے ایک کو جلدی ختم کرو۔",
+  'The Prison Galleon': "قید خانہ جہاز",
+  'The Admiral is held on a prison galleon. Free him!':
+      "ایڈمرل قید خانے والے جہاز میں بند ہے۔ اسے آزاد کراؤ!",
+  'The prison galleon lies far out, ringed by strong pirates. Sink every guard before you go in. Fresh ships join the fight when half the guards are gone, so keep your hull repaired.': "قید خانہ جہاز دور سمندر میں مضبوط قزاقوں کے گھیرے میں ہے۔ اندر جانے سے پہلے ہر پہرے دار کو ڈبو دو۔ آدھے پہرے دار ختم ہوں تو نئے جہاز لڑائی میں آ جاتے ہیں، اس لیے اپنا جہاز مرمت رکھو۔",
+  'Pirate Lords': "قزاق سردار",
+  'Take four pirate captains prisoner on the Pirate Coast.':
+      "قزاقوں کے ساحل پر چار قزاق کپتانوں کو قیدی بناؤ۔",
+  'These captains are the strongest on the coast. Fight them one at a time, away from the others. A beaten captain can be boarded only while you stay beside him.': "یہ کپتان ساحل کے سب سے طاقتور ہیں۔ دوسروں سے دور، ایک ایک سے لڑو۔ ہارے ہوئے کپتان پر تب ہی سوار ہو سکتے ہو جب تم اس کے ساتھ ٹھہرے رہو۔",
+  'The Last Raid': "آخری حملہ",
+  'Defend the harbour: sink twelve raiders near it.':
+      "بندرگاہ کا دفاع کرو: اس کے پاس بارہ حملہ آور ڈبو دو۔",
+  'A huge raid is sailing for the port. Stay near the harbour and sink the raiders as they come. The harbour guard helps, but only you can stop them all.': "بندرگاہ کی طرف بڑا حملہ آ رہا ہے۔ بندرگاہ کے قریب رہو اور آنے والے حملہ آوروں کو ڈبو دو۔ بندرگاہ کے محافظ مدد کرتے ہیں مگر سب کو روکنا صرف تمہارا کام ہے۔",
+  'Home Waters Run': "گھر کے پانیوں کا سفر",
+  "Carry a last cargo across Beginner's Bay.":
+      "بگنرز بے کے پار آخری سامان پہنچاؤ۔",
+  'The bay seems calm, but the pirates here are not the same ones you fought on day one. Load the crate, round every buoy and deliver it. Do not let your cargo take too many hits.': "خلیج پرسکون لگتی ہے مگر یہاں کے قزاق وہ نہیں جن سے تم پہلے دن لڑے تھے۔ صندوق لادو، ہر بوئے کا چکر لگاؤ اور سامان پہنچاؤ۔ سامان کو زیادہ ضربیں مت لگنے دو۔",
+  'Bay of Teeth': "دانتوں کی خلیج",
+  "Hunt twelve sharks in Beginner's Bay.":
+      "بگنرز بے میں بارہ شارک مچھلیوں کا شکار کرو۔",
+  'The sharks have followed the wrecks into the bay. Use fast cannons and keep turning. Do not let two of them bite at the same time.': "شارک ٹوٹے جہازوں کے پیچھے پیچھے خلیج میں آ گئی ہیں۔ تیز توپیں استعمال کرو اور مڑتے رہو۔ دو شارکوں کو ایک ساتھ کاٹنے مت دو۔",
+  'The Strait Gauntlet': "آبنائے کا امتحان",
+  "Win three races in the Smuggler's Strait.":
+      "سمگلرز اسٹریٹ میں تین ریسیں جیتو۔",
+  'The course is long and the racers do not give way. Study the next flag, keep clear of mines, and use whirlpools only to look, never to touch.': "راستہ لمبا ہے اور ریسر راستہ نہیں چھوڑتے۔ اگلے جھنڈے کو دیکھتے رہو، بارودی گولوں سے دور رہو، اور بھنوروں کو صرف دیکھو، چھونا مت۔",
+  'The Admiral of Fire': "آگ کا ایڈمرل",
+  'The Magma Admiral rises again from the forge. Sink him.':
+      "میگما ایڈمرل بھٹی سے پھر ابھرا ہے۔ اسے ڈبو دو۔",
+  'The Magma Admiral guards the volcano with hotter fire than before. Sink some ships to bring him out, keep sailing and fire from the side. Burns hurt, so repair first.': "میگما ایڈمرل پہلے سے تیز آگ کے ساتھ آتش فشاں کی حفاظت کرتا ہے۔ اسے باہر بلانے کے لیے چند جہاز ڈبو دو، چلتے رہو اور پہلو سے فائر کرو۔ جلنے سے نقصان ہوتا ہے، اس لیے پہلے مرمت کرو۔",
+  'Twin Flames': "دو شعلے",
+  'Slay the dragon twice over in the Volcano Isles.':
+      "آتش فشاں جزائر میں اژدہے کو دو بار ہلاک کرو۔",
+  'The dragon comes back after a while, and each time it is stronger. Watch for the glow and the red rings, and strike while it recovers. Bring a full hull.': "اژدہا کچھ دیر بعد لوٹ آتا ہے اور ہر بار زیادہ طاقتور ہوتا ہے۔ چمک اور سرخ دائروں پر نظر رکھو، اور جب وہ سنبھل رہا ہو تو وار کرو۔ پورا جہاز لے کر آؤ۔",
+  'The Citadel Line': "قلعوں کی قطار",
+  "Destroy four castles of the Emperor's coast.":
+      "شہنشاہ کے ساحل کے چار قلعے تباہ کرو۔",
+  "The Emperor's castles guard the whole coast. Take them one at a time, from the weakest side, and repair between each. Explosive and dragon cannons break stone fast.": "شہنشاہ کے قلعے پورے ساحل کی حفاظت کرتے ہیں۔ انہیں ایک ایک کر کے، سب سے کمزور طرف سے توڑو، اور ہر ایک کے بعد مرمت کرو۔ دھماکہ خیز اور ڈریگن توپیں پتھر جلدی توڑتی ہیں۔",
+  'Crown Captains': "تاجی کپتان",
+  "Take five of the Emperor's captains prisoner.":
+      "شہنشاہ کے پانچ کپتانوں کو قیدی بناؤ۔",
+  'These are the best captains the Emperor had. Beat them down one by one, take each prisoner, and the crown fleet will have no leaders left.': "یہ شہنشاہ کے بہترین کپتان تھے۔ انہیں ایک ایک کر کے مارو اور قیدی بناؤ، پھر تاجی بیڑے کا کوئی سردار نہیں بچے گا۔",
+  'Kraken Hunter': "کریکن کا شکاری",
+  "Slay three krakens in King's Ocean.": "کنگز اوشن میں تین کریکن ہلاک کرو۔",
+  "King's Ocean has the biggest krakens of all, and they heal if you stop fighting. Keep up the attack, dodge every red circle and sail out when it lashes all round.": "کنگز اوشن میں سب سے بڑے کریکن ہیں، اور لڑائی روکو تو وہ ٹھیک ہو جاتے ہیں۔ حملہ جاری رکھو، ہر سرخ دائرے سے بچو، اور جب وہ چاروں طرف مارے تو باہر نکل جاؤ۔",
+  'Free the Fleet': "بیڑے کو آزاد کراؤ",
+  "The last of your friends are held in the Emperor's prison. Free them!":
+      "تمہارے آخری دوست شہنشاہ کے قید خانے میں ہیں۔ انہیں آزاد کراؤ!",
+  'The final prison ship is guarded by the strongest pirates. Sink them all, hold your nerve when more arrive, and then cut the chains.': "آخری قید خانہ جہاز سب سے طاقتور قزاقوں کی حفاظت میں ہے۔ سب کو ڈبو دو، مزید آئیں تو حوصلہ رکھو، اور پھر زنجیریں کاٹ دو۔",
+  'The Emperor Returns': "شہنشاہ کی واپسی",
+  'The Sea Emperor is not dead! Face him one last time.':
+      "سی ایمپررز زندہ ہے! آخری بار اس کا سامنا کرو۔",
+  'The Emperor has come back with a new flagship, greater than the first. Upgrade everything, sink a few of his ships to call him out, keep moving and fire every mount that faces him.': "شہنشاہ نئے بحری بیڑے کے ساتھ لوٹ آیا ہے جو پہلے سے بھی بڑا ہے۔ ہر چیز اپ گریڈ کرو، اسے بلانے کے لیے اس کے چند جہاز ڈبو دو، حرکت میں رہو اور اس کی طرف رخ کرنے والی ہر توپ سے فائر کرو۔",
+  'Shark': 'شارک',
+  'Ember Dragon': 'آتشیں اژدہا',
+  'Coast Castle': 'ساحلی قلعہ',
+  'Enemy Captain': 'دشمن کپتان',
+  'Captured Ship': 'قید جہاز',
 };
 
 /// Templates for text containing values; {n} is the n-th captured value.

@@ -42,3 +42,11 @@ Both run through mock gateways today:
 - Ads: `lib/services/monetization/ad_service.dart`. `AdGateway` has two calls, `isAvailable` and `show`. To go live, write an adapter for your ad SDK (for example AdMob rewarded ads) and pass it as `adGateway:` in `Services.create`. The game only grants a reward when `show` returns `AdResult.rewarded`, and it checks availability before every offer. Placements: revive, double loot, free coins (every 5 minutes), free repair, and 30% off an upgrade. There is a daily limit of 20.
 - Store: `lib/services/monetization/store_service.dart`. `StoreGateway.purchase` must return `success` only once the payment is confirmed. Write an adapter (for example Google Play Billing via `in_app_purchase`) and pass it as `storeGateway:`. Product ids and prices are in `kStoreProducts`; a real store should report localised prices.
 - Settings › Ads & Shop has "Show optional ad offers", plus test switches to simulate "no ad available" and failed payments.
+
+## Legends of the Deep (missions 70-100)
+
+After the crown: castles on the coasts that fire cannons, sharks, the Ember
+Dragon of the volcano, enemy captains who surrender and can be taken
+prisoner, and prison ships to break open. Ships, cannons and upgrades cost
+about six times more, and enemies keep growing in health and damage with
+every mission completed.

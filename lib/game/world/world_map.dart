@@ -59,6 +59,29 @@ class Lair {
   }
 }
 
+/// A coastal castle site: a fort on the shore of an island, whose cannons
+/// shell every ship that comes in range.
+class Fort {
+  const Fort(
+    this.x,
+    this.y,
+    this.islandX,
+    this.islandY,
+    this.islandRadius,
+    this.facing,
+  );
+
+  /// Where the castle stands, near the shore of its island.
+  final double x;
+  final double y;
+  final double islandX;
+  final double islandY;
+  final double islandRadius;
+
+  /// The way the castle looks out over the sea.
+  final double facing;
+}
+
 /// A place to dock: the home port or one of the outposts further out.
 class Harbor {
   const Harbor(this.x, this.y, {this.home = false});
@@ -131,6 +154,7 @@ class WorldMap {
     this.volcano,
     this.gates = const [],
     this.lairs = const [],
+    this.forts = const [],
   });
 
   final double size;
@@ -150,6 +174,9 @@ class WorldMap {
 
   /// Lairs of sea monsters, in the deeper seas.
   final List<Lair> lairs;
+
+  /// Coastal castles on the shores of islands.
+  final List<Fort> forts;
 
   /// The lair whose waters contain (x, y), if any.
   Lair? lairAt(double x, double y, [double scale = 1]) {
@@ -183,6 +210,9 @@ class WorldMap {
 
   /// Marks the volcano island.
   static const int volcanoSeed = 777;
+
+  /// Islands that carry a castle have seeds from here up.
+  static const int castleSeed = 5000;
 
   /// The harbour closest to (x, y).
   Harbor nearestHarbor(double x, double y) {
@@ -366,6 +396,78 @@ class WorldMap {
       }
       if (ok) lairs.add(Lair(x, y, lairRadius));
     }
+    // Castles, each on a big island of its own, with the castle standing at
+    // the shore facing the open sea. Away from every harbour, gate and lair.
+    final forts = <Fort>[];
+    final fr = math.Random(region.seed * 37 + 11);
+    final fortCount = const [0, 1, 2, 2, 3, 3, 4, 4][region.index.clamp(0, 7)];
+    for (var tries = 0; forts.length < fortCount && tries < 1500; tries++) {
+      final art = 215 + fr.nextDouble() * 55;
+      final x = 1000 + fr.nextDouble() * (size - 2000);
+      final y = 1000 + fr.nextDouble() * (size - 2000);
+      var ok = true;
+      for (final o in obstacles) {
+        final d = math.sqrt((o.x - x) * (o.x - x) + (o.y - y) * (o.y - y));
+        if (d < art + o.artRadius + 300) ok = false;
+      }
+      for (final h in [Harbor(px, py), ...outposts]) {
+        if (math.sqrt((h.x - x) * (h.x - x) + (h.y - y) * (h.y - y)) <
+            art + 1300) {
+          ok = false;
+        }
+      }
+      for (final l in lairs) {
+        if (math.sqrt((l.x - x) * (l.x - x) + (l.y - y) * (l.y - y)) <
+            l.radius + art + 400) {
+          ok = false;
+        }
+      }
+      for (final g in gates) {
+        final (along, depth) = g.frame(x, y, size);
+        if (along.abs() < 1200 + art && depth < 1800 + art) ok = false;
+      }
+      for (final f in forts) {
+        if (math.sqrt(
+              (f.islandX - x) * (f.islandX - x) +
+                  (f.islandY - y) * (f.islandY - y),
+            ) <
+            2400) {
+          ok = false;
+        }
+      }
+      // Not on the player's first anchorage.
+      if (math.sqrt(
+            math.pow(x - (px + 330), 2) + math.pow(y - (py + 370), 2),
+          ) <
+          1800) {
+        ok = false;
+      }
+      if (!ok) continue;
+      final solid = art * 1.02;
+      obstacles.add(
+        Obstacle(
+          x,
+          y,
+          solid,
+          art,
+          forts.length.isEven ? IslandKind.rocky : IslandKind.palm,
+          castleSeed + forts.length,
+        ),
+      );
+      // The castle stands near the shore, on the side facing the player's
+      // harbour so it commands the approach.
+      final a = math.atan2(py - y, px - x) + (fr.nextDouble() - 0.5) * 1.2;
+      forts.add(
+        Fort(
+          x + math.cos(a) * (solid - 52),
+          y + math.sin(a) * (solid - 52),
+          x,
+          y,
+          solid,
+          a,
+        ),
+      );
+    }
     // Gang waters on opposite sides of the port, well out from home, and
     // the dreadnought's lair out near the edge: the further a captain sails
     // from the harbour, the bigger the ships. Big seas get an outpost of
@@ -399,6 +501,7 @@ class WorldMap {
       volcano: volcano,
       gates: gates,
       lairs: lairs,
+      forts: forts,
     );
   }
 

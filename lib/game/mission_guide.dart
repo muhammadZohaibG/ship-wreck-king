@@ -200,6 +200,24 @@ class MissionGuide {
               ? _sail('Your ally is far out. Keep sailing and watch the radar.')
               : _point(a, 'Your ally is', GuideKind.treasure);
         }
+      case MissionObjective.captureCaptain:
+        if (!here) {
+          _elsewhere('The enemy captains sail in $sea.');
+        } else {
+          _enemy(type: EnemyType.captain) ||
+              _sail('No captain in sight. Sail on and watch the radar.');
+        }
+      case MissionObjective.rescueCaptain:
+        if (!here) {
+          _elsewhere('The prison ship is in $sea.');
+        } else {
+          final a = game.sites.allyPoint;
+          a == null
+              ? _sail(
+                  'The prison ship is far out. Keep sailing and watch the radar.',
+                )
+              : _point(a, 'The captured ship is', GuideKind.treasure);
+        }
       case MissionObjective.deliverCargo:
         if (!here) {
           _elsewhere('The delivery is in $sea.');

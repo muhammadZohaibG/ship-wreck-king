@@ -16,6 +16,19 @@ enum EnemyType {
 
   /// A sea serpent rising from the deep.
   monster,
+
+  /// A shark: fast, circles a ship and bites.
+  shark,
+
+  /// A fire-breathing dragon that lives by the volcano.
+  dragon,
+
+  /// A coastal castle that fires cannons at passing ships.
+  fortress,
+
+  /// An enemy captain: when beaten he strikes his colours and can be taken
+  /// prisoner.
+  captain,
 }
 
 /// How an enemy positions itself to fire.

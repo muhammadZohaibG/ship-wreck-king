@@ -40,6 +40,8 @@ void main() {
 
   test('each chapter ends by pointing at the next ocean, by a real gate', () {
     for (var i = 0; i + 1 < kChapters.length; i++) {
+      // The chapters after the crown stay in one sea.
+      if (kChapters[i + 1].regionId == kChapters[i].regionId) continue;
       final end = kStoryBeats.firstWhere(
         (b) =>
             b.trigger == StoryTrigger.done && b.order == kChapters[i].lastOrder,
@@ -107,7 +109,7 @@ void main() {
       onSkip: seen.add,
     );
     expect(b, isNotNull);
-    expect(kStoryBeats.last.id, 'c8_end');
+    expect(kStoryBeats.last.id, 'c10_end');
     expect(StoryService.isDue(kStoryBeats.last, null, all), isTrue);
   });
 }
