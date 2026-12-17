@@ -8,6 +8,7 @@ import 'package:ship_wreck_king/data/regions_data.dart';
 import 'package:ship_wreck_king/data/ships_data.dart';
 import 'package:ship_wreck_king/data/upgrades_data.dart';
 import 'package:ship_wreck_king/data/weapons_data.dart';
+import 'package:ship_wreck_king/game/combat/cannon_projectile.dart';
 import 'package:ship_wreck_king/game/mission_sites.dart';
 import 'package:ship_wreck_king/game/ship_wreck_game.dart';
 import 'package:ship_wreck_king/game/ships/sea_creatures.dart';
@@ -174,6 +175,45 @@ void main() {
           }
         }
       }
+    });
+
+    testWidgets('can be shot from the sea over its island, and never turns', (
+      tester,
+    ) async {
+      final s = await setUpServices();
+      doneBefore(s, 'm71');
+      final game = await start(tester, 'kings_ocean');
+      final c = game.npcs.whereType<Castle>().first;
+      final f = game.map.forts.first;
+      clearBut(game, c);
+      tough(game);
+      final hp0 = c.health.current;
+      // Fire a ball from just off the island's shallows straight at it.
+      final d = f.islandRadius + 60;
+      final sx = c.motion.x + math.cos(f.facing) * d;
+      final sy = c.motion.y + math.sin(f.facing) * d;
+      expect(game.map.isBlocked(sx, sy, 40), isFalse, reason: 'open water');
+      expect(game.map.lineOfSight(sx, sy, c.motion.x, c.motion.y), isTrue);
+      game.projectiles.spawn(
+        x: sx,
+        y: sy,
+        angle: f.facing + math.pi,
+        speed: 500,
+        damage: 40,
+        range: 500,
+        team: ProjectilePool.teamPlayer,
+        owner: game.player.uid,
+      );
+      game.player.motion
+        ..x = sx
+        ..y = sy
+        ..speed = 0;
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 33));
+      }
+      expect(c.health.current, lessThan(hp0), reason: 'the ball hit it');
+      expect(c.motion.heading, 0, reason: 'a castle never turns');
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('shell any ship that sails near, and can be sunk', (

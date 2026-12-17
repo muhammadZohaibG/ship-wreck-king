@@ -558,19 +558,30 @@ class Castle extends EnemyShip with _Hostile {
   @override
   bool get removeWhenSunk => true;
 
+  /// The whole castle is one solid target: a ball that reaches its walls hits
+  /// it, from any side. It never turns, only its guns do.
+  @override
+  bool hullContains(double x, double y, {double pad = 5}) {
+    final dx = x - _fx, dy = y - _fy;
+    final r = style.length * 0.6 * drawScale + pad;
+    return dx * dx + dy * dy <= r * r;
+  }
+
   @override
   void update(double dt) {
     // A castle stands where it was built, whatever bumps it.
     motion
       ..x = _fx
       ..y = _fy
+      ..heading = 0
       ..speed = 0
       ..pushX = 0
       ..pushY = 0;
     super.update(dt);
     motion
       ..x = _fx
-      ..y = _fy;
+      ..y = _fy
+      ..heading = 0;
     position.setValues(_fx, _fy);
     if (_flash > 0) _flash -= dt;
     if (_muzzle > 0) _muzzle -= dt;

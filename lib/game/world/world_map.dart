@@ -443,7 +443,9 @@ class WorldMap {
         ok = false;
       }
       if (!ok) continue;
-      final solid = art * 1.02;
+      // Ships may sail up into the shallows round the beach, so a cannon can
+      // reach the castle in the middle.
+      final solid = art * 0.8;
       obstacles.add(
         Obstacle(
           x,
@@ -536,6 +538,8 @@ class WorldMap {
       var t = len2 == 0 ? 0.0 : ((o.x - x1) * dx + (o.y - y1) * dy) / len2;
       t = t.clamp(0.0, 1.0);
       final cx = x1 + dx * t - o.x, cy = y1 + dy * t - o.y;
+      // A castle's island is open ground: you can see the castle across it.
+      if (o.kind == IslandKind.castle) continue;
       final r = o.radius * 0.9;
       if (cx * cx + cy * cy < r * r) return false;
     }
